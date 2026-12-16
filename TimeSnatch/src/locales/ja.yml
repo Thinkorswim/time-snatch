@@ -16,6 +16,7 @@ common:
   everyDay: "毎日"
   dayOff: "休止日"
   inspiration: "インスピレーション"
+  goBack: "戻る"
 
 days:
   full:

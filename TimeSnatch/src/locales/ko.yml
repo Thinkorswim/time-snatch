@@ -16,6 +16,7 @@ common:
   everyDay: "매일"
   dayOff: "휴무일"
   inspiration: "영감"
+  goBack: "뒤로 가기"
 
 days:
   full:

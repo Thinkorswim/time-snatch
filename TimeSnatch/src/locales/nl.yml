@@ -16,6 +16,7 @@ common:
   everyDay: "Elke dag"
   dayOff: "Vrije dag"
   inspiration: "Inspiratie"
+  goBack: "Ga terug"
 
 days:
   full:

@@ -16,6 +16,7 @@ common:
   everyDay: "Her gün"
   dayOff: "İzin günü"
   inspiration: "İlham"
+  goBack: "Geri dön"
 
 days:
   full:

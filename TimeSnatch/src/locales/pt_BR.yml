@@ -16,6 +16,7 @@ common:
   everyDay: "Todos os dias"
   dayOff: "Dia de folga"
   inspiration: "Inspiração"
+  goBack: "Voltar"
 
 days:
   full:

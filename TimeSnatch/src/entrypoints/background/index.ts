@@ -8,6 +8,7 @@ import {
 } from "@/lib/sync";
 import { incrementCounter, totalForTarget, todayDateStr } from "@/lib/counters";
 import { runLocalMigration, seedFreshInstall } from "@/lib/migrate";
+import { createBlockNavigation } from "@/lib/blockNavigation";
 
 const COUNTER_FLUSH_INTERVAL = 30 * 1000;
 
@@ -36,13 +37,18 @@ export default defineBackground(() => {
     }
 
     let activeBlockTimer: NodeJS.Timeout | null = null;
+    const blockNavigation = createBlockNavigation();
 
-    browser.tabs.onUpdated.addListener((_tabId, _changedInfo, tab) => {
+    browser.tabs.onUpdated.addListener((tabId, changedInfo, tab) => {
+        const mayStepOver = changedInfo.url ? blockNavigation.onUrlChange(tabId, changedInfo.url) : false;
         if (tab.active && tab.url) {
             stopCurrentBlocking();
-            debounceCheckUrlBlockStatus(tab);
+            // No delay when going back, so the blocked page barely flashes up.
+            debounceCheckUrlBlockStatus(tab, mayStepOver ? 0 : 200);
         }
     });
+
+    browser.tabs.onRemoved.addListener((tabId) => blockNavigation.onRemoved(tabId));
 
     browser.tabs.onActivated.addListener((activeInfo) => {
         stopCurrentBlocking();
@@ -100,9 +106,9 @@ export default defineBackground(() => {
 
     let debounceTimer: NodeJS.Timeout | null = null;
 
-    const debounceCheckUrlBlockStatus = (tab: chrome.tabs.Tab) => {
+    const debounceCheckUrlBlockStatus = (tab: chrome.tabs.Tab, delay = 200) => {
         if (debounceTimer) clearTimeout(debounceTimer);
-        debounceTimer = setTimeout(() => { checkUrlBlockStatus(tab); }, 200);
+        debounceTimer = setTimeout(() => { checkUrlBlockStatus(tab); }, delay);
     };
 
     const checkUrlBlockStatus = (tab: chrome.tabs.Tab) => {
@@ -118,6 +124,12 @@ export default defineBackground(() => {
     };
 
     const evaluateUrlBlockStatus = async (tab: chrome.tabs.Tab) => {
+        const blocked = await blockIfNeeded(tab);
+        if (!blocked) blockNavigation.onAllowed(tab.id!, tab.url!);
+    };
+
+    // Resolves to true when the tab's page is blocked.
+    const blockIfNeeded = async (tab: chrome.tabs.Tab): Promise<boolean> => {
         const data = (await browser.storage.local.get(['blockedWebsites', 'groupBudgets', 'counters'])) as {
             blockedWebsites?: BlockedWebsiteRecord[];
             groupBudgets?: GroupBudgetRecord[];
@@ -128,11 +140,11 @@ export default defineBackground(() => {
         const groupBudgets = (data.groupBudgets ?? []).filter((g) => !g.deletedAt);
         const counters = data.counters ?? [];
 
-        if (blockedWebsites.length === 0 && groupBudgets.length === 0) return;
+        if (blockedWebsites.length === 0 && groupBudgets.length === 0) return false;
 
         const today = todayDateStr();
         const currentTabUrl = extractHostnameAndDomain(tab.url!);
-        if (!currentTabUrl) return;
+        if (!currentTabUrl) return false;
         const currentTabPath = extractPathnameAndParams(tab.url!);
 
         // Day-of-week: Monday=0 ... Sunday=6 (matches existing `timeAllowed` keys).
@@ -147,42 +159,42 @@ export default defineBackground(() => {
         const isUrlInBlockedList = currentBlockedWebsite != null;
         const isUrlInGroupBudgets = relevantGroupBudgets.length > 0;
 
-        if (!isUrlInBlockedList && !isUrlInGroupBudgets) return;
+        if (!isUrlInBlockedList && !isUrlInGroupBudgets) return false;
 
         if (currentBlockedWebsite) {
             // Allowed paths shortcut.
-            if (currentTabPath && currentBlockedWebsite.allowedPaths.includes(currentTabPath)) return;
+            if (currentTabPath && currentBlockedWebsite.allowedPaths.includes(currentTabPath)) return false;
 
             // -1 means "unlimited today" for this website.
             const websiteAllowed = currentBlockedWebsite.timeAllowed[String(dayOfTheWeek)];
             const websiteUnlimited = websiteAllowed === -1;
 
             // Incognito guard.
-            if (currentBlockedWebsite.blockIncognito === false && tab.incognito === true) return;
+            if (currentBlockedWebsite.blockIncognito === false && tab.incognito === true) return false;
 
             // Scheduled blocks override time limits.
-            if (currentBlockedWebsite.scheduledBlockRanges.length > 0) {
-                checkScheduledBlock(currentBlockedWebsite.scheduledBlockRanges, currentBlockedWebsite.redirectUrl, tab, false);
+            if (checkScheduledBlock(currentBlockedWebsite.scheduledBlockRanges, currentBlockedWebsite.redirectUrl, tab, false)) {
+                return true;
             }
 
             // True total = sum across all this user's devices for today.
             const websiteUsed = totalForTarget(counters, today, 'website_time', currentTabUrl);
             if (!websiteUnlimited && websiteUsed >= websiteAllowed) {
-                redirectToUrl(currentBlockedWebsite.redirectUrl, tab.id!, currentTabUrl, "Time limit reached on " + currentTabUrl);
-                return;
+                redirectToUrl(currentBlockedWebsite.redirectUrl, tab, currentTabUrl, "Time limit reached on " + currentTabUrl);
+                return true;
             }
 
             // Group budget checks.
             for (const groupBudget of relevantGroupBudgets) {
                 const groupAllowed = groupBudget.timeAllowed[String(dayOfTheWeek)];
                 if (groupAllowed === -1) continue;
-                if (groupBudget.scheduledBlockRanges.length > 0) {
-                    checkScheduledBlock(groupBudget.scheduledBlockRanges, groupBudget.redirectUrl, tab, true);
+                if (checkScheduledBlock(groupBudget.scheduledBlockRanges, groupBudget.redirectUrl, tab, true)) {
+                    return true;
                 }
                 const groupUsed = totalForTarget(counters, today, 'group_time', groupBudget.id);
                 if (groupUsed >= groupAllowed) {
-                    redirectToUrl(groupBudget.redirectUrl, tab.id!, "Group Budget", "Time limit reached on Group Budget (" + currentTabUrl + ")");
-                    return;
+                    redirectToUrl(groupBudget.redirectUrl, tab, "Group Budget", "Time limit reached on Group Budget (" + currentTabUrl + ")");
+                    return true;
                 }
             }
 
@@ -196,13 +208,13 @@ export default defineBackground(() => {
             for (const groupBudget of relevantGroupBudgets) {
                 const groupAllowed = groupBudget.timeAllowed[String(dayOfTheWeek)];
                 if (groupAllowed === -1) continue;
-                if (groupBudget.scheduledBlockRanges.length > 0) {
-                    checkScheduledBlock(groupBudget.scheduledBlockRanges, groupBudget.redirectUrl, tab, true);
+                if (checkScheduledBlock(groupBudget.scheduledBlockRanges, groupBudget.redirectUrl, tab, true)) {
+                    return true;
                 }
                 const groupUsed = totalForTarget(counters, today, 'group_time', groupBudget.id);
                 if (groupUsed >= groupAllowed) {
-                    redirectToUrl(groupBudget.redirectUrl, tab.id!, "Group Budget", "Time limit reached on Group Budget (" + currentTabUrl + ")");
-                    return;
+                    redirectToUrl(groupBudget.redirectUrl, tab, "Group Budget", "Time limit reached on Group Budget (" + currentTabUrl + ")");
+                    return true;
                 }
             }
 
@@ -213,6 +225,8 @@ export default defineBackground(() => {
             const badgeTime = getMostRestrictiveBadgeTime(null, relevantGroupBudgets, dayOfTheWeek, counters, today);
             setBadge(badgeTime === -1 ? "" : timeDisplayFormatBadge(badgeTime));
         }
+
+        return false;
     };
 
     // Lowest time-remaining across the website + all group budgets. -1 = no limit.
@@ -279,7 +293,7 @@ export default defineBackground(() => {
                 const used = totalForTarget(counters, today, 'website_time', blockedWebsite.website);
                 if (used >= allowed) {
                     if (activeBlockTimer) { clearInterval(activeBlockTimer); activeBlockTimer = null; }
-                    redirectToUrl(blockedWebsite.redirectUrl, tab.id!, blockedWebsite.website, "Time limit reached on " + currentUrl);
+                    redirectToUrl(blockedWebsite.redirectUrl, tab, blockedWebsite.website, "Time limit reached on " + currentUrl);
                     return;
                 }
             }
@@ -291,7 +305,7 @@ export default defineBackground(() => {
             const used = totalForTarget(counters, today, 'group_time', g.id);
             if (used >= allowed) {
                 if (activeBlockTimer) { clearInterval(activeBlockTimer); activeBlockTimer = null; }
-                redirectToUrl(g.redirectUrl, tab.id!, "Group Budget", "Time limit reached on Group Budget (" + currentUrl + ")");
+                redirectToUrl(g.redirectUrl, tab, "Group Budget", "Time limit reached on Group Budget (" + currentUrl + ")");
                 return;
             }
         }
@@ -305,20 +319,20 @@ export default defineBackground(() => {
         redirectUrl: string,
         tab: chrome.tabs.Tab,
         isGroupBudget: boolean
-    ) => {
+    ): boolean => {
         const currentTime = new Date();
         const dayOfTheWeek = (currentTime.getDay() + 6) % 7;
         const currentTimestamp = currentTime.getHours() * 60 + currentTime.getMinutes();
 
         const filtered = scheduledBlockRanges.filter((range) => range.days[dayOfTheWeek] === true);
 
-        filtered.some((range) => {
+        return filtered.some((range) => {
             if (isWithinScheduledBlock(range, currentTimestamp)) {
                 const currentUrl = extractHostnameAndDomain(tab.url!)!;
                 if (isGroupBudget) {
-                    redirectToUrl(redirectUrl, tab.id!, currentUrl, "Scheduled block between " + scheduledBlockDisplay(range) + " on Group Budget (" + currentUrl + ")");
+                    redirectToUrl(redirectUrl, tab, currentUrl, "Scheduled block between " + scheduledBlockDisplay(range) + " on Group Budget (" + currentUrl + ")");
                 } else {
-                    redirectToUrl(redirectUrl, tab.id!, currentUrl, "Scheduled block between " + scheduledBlockDisplay(range) + " on " + currentUrl);
+                    redirectToUrl(redirectUrl, tab, currentUrl, "Scheduled block between " + scheduledBlockDisplay(range) + " on " + currentUrl);
                 }
                 return true;
             }
@@ -333,24 +347,21 @@ export default defineBackground(() => {
         return currentTimestamp >= range.start && currentTimestamp < range.end;
     }
 
-    const redirectToUrl = (url: string, tabId: number, website: string = "Others", redirectReason: string | null = null) => {
+    const redirectToUrl = async (url: string, tab: chrome.tabs.Tab, website: string = "Others", redirectReason: string | null = null) => {
+        let target = url;
+        if (url === "") {
+            target = browser.runtime.getURL(redirectReason ? `/inspiration.html?reason=${redirectReason}` : '/inspiration.html');
+        } else if (!url.includes("https://") && !url.includes("http://")) {
+            target = 'https://' + url;
+        }
+
+        // Only count real attempts, not blocked pages passed over on the way back.
+        const result = await blockNavigation.leave(tab.id!, tab.url!, target).catch(() => "ignored");
+        if (result !== "redirected") return;
+
         incrementCounter('blocked_count', website)
             .then(() => syncCountersBg().catch(() => {}))
             .catch(() => {});
-
-        if (url === "") {
-            if (redirectReason) {
-                browser.tabs.update(tabId, { url: browser.runtime.getURL(`/inspiration.html?reason=${redirectReason}`) });
-            } else {
-                browser.tabs.update(tabId, { url: browser.runtime.getURL('/inspiration.html') });
-            }
-        } else {
-            if (url.includes("https://") || url.includes("http://")) {
-                browser.tabs.update(tabId, { url });
-            } else {
-                browser.tabs.update(tabId, { url: 'https://' + url });
-            }
-        }
     };
 
     const setBadge = (text: string) => {

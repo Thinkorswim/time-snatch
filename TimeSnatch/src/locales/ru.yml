@@ -16,6 +16,7 @@ common:
   everyDay: "Каждый день"
   dayOff: "Выходной"
   inspiration: "Вдохновение"
+  goBack: "Назад"
 
 days:
   full:
