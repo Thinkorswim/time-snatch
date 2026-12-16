@@ -7,19 +7,40 @@ import type {
 import { SETTINGS_EPOCH, getDeviceId } from "@/lib/sync";
 import { defaultQuotes } from "@/entrypoints/inspiration/quotes";
 
-const LOCAL_SCHEMA_VERSION = 2;
-
 const todayDateStr = (): string =>
   new Date().toLocaleDateString("en-CA").slice(0, 10);
 
-// One-shot in-place migration from the old TimeSnatch storage shape to the new
-// per-record / per-counter shape. Idempotent via `localSchemaVersion`.
+// Runs each migration step this install has not had yet, tracked in
+// `localSchemaVersion`. Add new steps at the end; never re-run an old one, since
+// migrateToRecords rebuilds (and so overwrites) the stored lists.
 export const runLocalMigration = async (): Promise<void> => {
-  const { localSchemaVersion } = (await browser.storage.local.get("localSchemaVersion")) as {
+  const { localSchemaVersion = 0 } = (await browser.storage.local.get("localSchemaVersion")) as {
     localSchemaVersion?: number;
   };
-  if ((localSchemaVersion ?? 0) >= LOCAL_SCHEMA_VERSION) return;
+  if (localSchemaVersion < 2) await migrateToRecords();
+  if (localSchemaVersion < 3) await turnOnGroupIncognitoBlocking();
+};
 
+// v3: group budgets used to block in incognito whatever their switch said. Now
+// that the switch works, turn it on everywhere so no group stops blocking.
+const turnOnGroupIncognitoBlocking = async (): Promise<void> => {
+  const { groupBudgets } = (await browser.storage.local.get("groupBudgets")) as {
+    groupBudgets?: GroupBudgetRecord[];
+  };
+  const updates: Record<string, any> = { localSchemaVersion: 3 };
+  if (Array.isArray(groupBudgets)) {
+    const now = new Date().toISOString();
+    updates.groupBudgets = groupBudgets.map((g) =>
+      g.blockIncognito || g.deletedAt
+        ? g
+        : { ...g, blockIncognito: true, updatedAt: now, syncedAt: null }
+    );
+  }
+  await browser.storage.local.set(updates);
+};
+
+// v2: from the old TimeSnatch storage shape to the per-record / per-counter shape.
+const migrateToRecords = async (): Promise<void> => {
   const data = (await browser.storage.local.get([
     "blockedWebsitesList",
     "groupTimeBudgets",
@@ -197,7 +218,7 @@ export const runLocalMigration = async (): Promise<void> => {
     groupBudgetsSyncCursor: null,
     quotesSyncCursor: null,
     countersSyncCursor: null,
-    localSchemaVersion: LOCAL_SCHEMA_VERSION,
+    localSchemaVersion: 2,
   });
 };
 

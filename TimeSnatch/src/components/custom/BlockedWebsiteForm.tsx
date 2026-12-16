@@ -20,7 +20,7 @@ interface BlockedWebsiteFormProps {
 const blankRecord = (): BlockedWebsiteRecord => ({
     website: "",
     timeAllowed: { 0: 300, 1: 300, 2: 300, 3: 300, 4: 300, 5: 300, 6: 300 },
-    blockIncognito: false,
+    blockIncognito: true,
     variableSchedule: false,
     redirectUrl: "",
     scheduledBlockRanges: [],
@@ -325,7 +325,7 @@ export const BlockedWebsiteForm: React.FC<BlockedWebsiteFormProps> = ({ callback
         // Reset form (only meaningful for the "add" flow).
         setWebsiteValue("");
         setIsValidWebsite(true);
-        setIsIncognitoEnabled(false);
+        setIsIncognitoEnabled(true);
         setIsRedirectEnabled(false);
         setRedirectValue("");
         setIsValidRedirect(true);

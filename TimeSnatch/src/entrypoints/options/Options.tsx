@@ -280,7 +280,7 @@ function Options() {
       name: "",
       websites: [],
       timeAllowed: { 0: 300, 1: 300, 2: 300, 3: 300, 4: 300, 5: 300, 6: 300 },
-      blockIncognito: false,
+      blockIncognito: true,
       variableSchedule: false,
       redirectUrl: "",
       scheduledBlockRanges: [],

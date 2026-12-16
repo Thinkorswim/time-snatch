@@ -153,8 +153,10 @@ export default defineBackground(() => {
         // Find the blocked-website record (if any).
         const currentBlockedWebsite = blockedWebsites.find((w) => w.website === currentTabUrl) ?? null;
 
-        // Find all group budgets that contain this URL.
-        const relevantGroupBudgets = groupBudgets.filter((g) => Array.isArray(g.websites) && g.websites.includes(currentTabUrl));
+        // Find all group budgets that contain this URL and apply to this kind of window.
+        const relevantGroupBudgets = groupBudgets.filter((g) =>
+            Array.isArray(g.websites) && g.websites.includes(currentTabUrl) && !(g.blockIncognito === false && tab.incognito)
+        );
 
         const isUrlInBlockedList = currentBlockedWebsite != null;
         const isUrlInGroupBudgets = relevantGroupBudgets.length > 0;

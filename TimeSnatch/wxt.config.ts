@@ -18,6 +18,9 @@ export default defineConfig({
       return {
         ...localized,
         permissions: ["storage", "tabs", "windows"],
+        // The default ("spanning") cannot show extension pages in incognito tabs,
+        // so the block screen failed with ERR_BLOCKED_BY_CLIENT there.
+        incognito: "split" as const,
         optional_host_permissions: [
           "https://api.groundedmomentum.com/*"
         ],
