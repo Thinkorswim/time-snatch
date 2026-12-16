@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -97,6 +97,10 @@ export function GMPlus() {
   const [selectedPlan, setSelectedPlan] = useState<Plan>("yearly");
   const [prices, setPrices] = useState<LocalizedPrices | null>(null);
   const [isManageLoading, setIsManageLoading] = useState<boolean>(false);
+  // Set when a signed-out visitor clicks upgrade; checkout opens once they
+  // have a verified account.
+  const [isUpgrading, setIsUpgrading] = useState<boolean>(false);
+  const authPanelRef = useRef<HTMLDivElement>(null);
 
   const handlePayment = async () => {
     setIsPaymentLoading(true);
@@ -109,6 +113,14 @@ export function GMPlus() {
     }
 
     setIsPaymentLoading(false);
+  };
+
+  const handleSignedOutUpgrade = () => {
+    setError("");
+    setIsForgotPassword(false);
+    setIsLogin(false);
+    setIsUpgrading(true);
+    authPanelRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   };
 
   const handleManageSubscription = async () => {
@@ -157,6 +169,7 @@ export function GMPlus() {
         saveUserToStorage(updatedUser);
       } else {
         handleSignOut();
+        setIsLogin(true);
       }
     } catch (err) {
       console.error("Error refreshing user data:", err);
@@ -320,6 +333,18 @@ export function GMPlus() {
 
     loadUserData();
   }, []);
+
+  // Continue to checkout as soon as the account is ready, whichever way the
+  // visitor signed in. Accounts that already have Plus have nothing to buy.
+  useEffect(() => {
+    if (!isUpgrading || !user.email) return;
+    if (user.extensionsPlus) {
+      setIsUpgrading(false);
+    } else if (user.emailVerified) {
+      setIsUpgrading(false);
+      handlePayment();
+    }
+  }, [isUpgrading, user]);
 
   useEffect(() => {
     checkBackendPermission();
@@ -658,7 +683,7 @@ export function GMPlus() {
                 {t("gmPlus.pricesNote")}
               </p>
 
-              {/* Only show upgrade button if logged in */}
+              {/* Signed-out visitors are sent through sign-up first */}
               {user.email ? (
                 user.emailVerified ? (
                   <div>
@@ -708,14 +733,28 @@ export function GMPlus() {
                     <p className="text-xs text-muted-foreground">{t("gmPlus.loading")}</p>
                   </div>
                 </div>
-              ) : null}
+              ) : (
+                <Button
+                  className="w-full"
+                  size="lg"
+                  onClick={handleSignedOutUpgrade}
+                >
+                  <Crown className="w-4 h-4 mr-2" />
+                  {t("gmPlus.upgradeToPlus")}
+                </Button>
+              )}
             </div>
             )}
 
           </div>
 
           {/* Right Section - Login/Register Forms */}
-          <div className="h-full flex items-center justify-center bg-muted/50 rounded-xl ">
+          <div
+            ref={authPanelRef}
+            className={`h-full flex items-center justify-center bg-muted/50 rounded-xl ${
+              isUpgrading ? "ring-2 ring-primary" : ""
+            }`}
+          >
             <div className="p-6 px-16 space-y-4 w-full max-w-md">
               {user.email ? (
                 // Logged in view
@@ -796,7 +835,10 @@ export function GMPlus() {
                   <Button
                     variant="outline"
                     className="w-full hover:bg-primary/20"
-                    onClick={handleSignOut}
+                    onClick={() => {
+                      setIsUpgrading(false);
+                      handleSignOut();
+                    }}
                   >
                     {t("gmPlus.signOut")}
                   </Button>
@@ -882,8 +924,15 @@ export function GMPlus() {
                     // Login/Register form
                     <>
                       <div className="text-center mb-4">
-                        <p className="text-sm text-muted-foreground">
-                          {t("gmPlus.authPrompt")}
+                        <p
+                          role="status"
+                          className={`text-sm text-muted-foreground ${
+                            isUpgrading ? "font-semibold" : ""
+                          }`}
+                        >
+                          {isUpgrading
+                            ? t("gmPlus.upgradeAuthPrompt")
+                            : t("gmPlus.authPrompt")}
                         </p>
                       </div>
 
@@ -913,6 +962,46 @@ export function GMPlus() {
                       </div>
 
                       <div className="space-y-4">
+                        <Button
+                          variant="outline"
+                          className="w-full hover:bg-primary/20"
+                          size="lg"
+                          onClick={handleGoogleSignIn}
+                          disabled={isLoading}
+                        >
+                          <svg
+                            className="w-5 h-5 mr-2"
+                            viewBox="0 0 24 24"
+                            xmlns="http://www.w3.org/2000/svg"
+                          >
+                            <path
+                              d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
+                              fill="#4285F4"
+                            />
+                            <path
+                              d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+                              fill="#34A853"
+                            />
+                            <path
+                              d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"
+                              fill="#FBBC05"
+                            />
+                            <path
+                              d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
+                              fill="#EA4335"
+                            />
+                          </svg>
+                          {t("gmPlus.signInWithGoogle")}
+                        </Button>
+
+                        <div className="relative">
+                          <div className="relative flex justify-center text-xs uppercase">
+                            <span className="bg-muted/50 px-2 text-muted-foreground">
+                              {t("gmPlus.orContinueWithEmail")}
+                            </span>
+                          </div>
+                        </div>
+
                         <div className="space-y-2">
                           <Label htmlFor="email">{t("gmPlus.email")}</Label>
                           <Input
@@ -979,46 +1068,6 @@ export function GMPlus() {
                           ) : (
                             t("gmPlus.createAccount")
                           )}
-                        </Button>
-
-                        <div className="relative">
-                          <div className="relative flex justify-center text-xs uppercase">
-                            <span className="bg-muted/50 px-2 text-muted-foreground">
-                              {t("gmPlus.orContinueWith")}
-                            </span>
-                          </div>
-                        </div>
-
-                        <Button
-                          variant="outline"
-                          className="w-full hover:bg-primary/20"
-                          size="lg"
-                          onClick={handleGoogleSignIn}
-                          disabled={isLoading}
-                        >
-                          <svg
-                            className="w-5 h-5 mr-2"
-                            viewBox="0 0 24 24"
-                            xmlns="http://www.w3.org/2000/svg"
-                          >
-                            <path
-                              d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
-                              fill="#4285F4"
-                            />
-                            <path
-                              d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
-                              fill="#34A853"
-                            />
-                            <path
-                              d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"
-                              fill="#FBBC05"
-                            />
-                            <path
-                              d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
-                              fill="#EA4335"
-                            />
-                          </svg>
-                          {t("gmPlus.signInWithGoogle")}
                         </Button>
 
                         {isLogin && (

@@ -311,6 +311,7 @@ gmPlus:
   resetEmailSent: "Password reset email sent successfully! Please check your inbox."
 
   authPrompt: "Sign in or create an account to continue"
+  upgradeAuthPrompt: "Sign in or create an account to finish upgrading"
   login: "Login"
   register: "Register"
   password: "Password"
@@ -321,7 +322,7 @@ gmPlus:
   creatingAccount: "Creating Account..."
   signIn: "Sign In"
   createAccount: "Create Account"
-  orContinueWith: "Or continue with"
+  orContinueWithEmail: "Or continue with email"
   signInWithGoogle: "Sign in with Google"
   forgotPassword: "Forgot password?"
 

@@ -84,7 +84,9 @@ export const paymentPageRedirect = async (
 ): Promise<void> => {
   const paymentToken = await createPaymentTokenRequest(authToken, plan);
   const paymentUrl = `https://groundedmomentum.com/payment?token=${encodeURIComponent(paymentToken)}`;
-  window.open(paymentUrl, "_blank");
+  // Not window.open: checkout can follow sign-in without a fresh click, which
+  // popup blockers may reject.
+  await browser.tabs.create({ url: paymentUrl });
 };
 
 // Fetch the Paddle customer-portal links so a subscriber can update payment
