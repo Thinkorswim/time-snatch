@@ -203,8 +203,6 @@ const migrateToRecords = async (): Promise<void> => {
   const settings: Record<string, any> = {
     password: typeof oldSettings.password === "string" ? oldSettings.password : "",
     passwordUpdatedAt: SETTINGS_EPOCH,
-    whiteListPathsEnabled: oldSettings.whiteListPathsEnabled === true,
-    whiteListPathsEnabledUpdatedAt: SETTINGS_EPOCH,
   };
 
   // Commit 
@@ -256,8 +254,6 @@ export const seedFreshInstall = async (): Promise<void> => {
     updates.settings = {
       password: "",
       passwordUpdatedAt: SETTINGS_EPOCH,
-      whiteListPathsEnabled: false,
-      whiteListPathsEnabledUpdatedAt: SETTINGS_EPOCH,
     };
   }
 

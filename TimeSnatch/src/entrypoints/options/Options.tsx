@@ -53,10 +53,12 @@ import { BlockedPerDayChart } from './BlockedPerDayChart';
 import { StatsOverview } from './StatsOverview';
 import { QuotesTable } from '@/components/custom/QuotesTable';
 import { QuotesForm } from '@/components/custom/QuotesForm';
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
-import { Switch } from '@/components/ui/switch';
 import { GMPlus } from './GMPlus';
 import { t, useLocale, useEnsureLocaleLoaded, weekdaysShort, SUPPORTED_LOCALES, setActiveLocale, getActiveLocale, type LocaleCode } from '@/lib/i18n';
+
+// Stays just below the height limit of DialogContent (92dvh), which would
+// otherwise start scrolling as well and show a second scrollbar.
+const DIALOG_SCROLL_AREA = "max-h-[78dvh] sm:max-h-[min(800px,calc(92dvh-1rem))]";
 
 const BADGE_FORMAT_OPTIONS = [
   { format: BadgeDisplayFormat.Minutes, example: "25m", labelKey: "options.settings.badgeMinutes" },
@@ -98,7 +100,6 @@ function Options() {
   const [addQuoteDialogOpen, setAddQuoteDialogOpen] = useState(false);
   const [quoteToDelete, setQuoteToDelete] = useState<QuoteRecord | null>(null);
 
-  const [whiteListPathsEnabled, setWhiteListPathsEnabled] = useState(false);
   const [badgeDisplayFormat, setBadgeDisplayFormat] = useState<BadgeDisplayFormat>(DEFAULT_BADGE_DISPLAY_FORMAT);
   const [syncStatus, setSyncStatus] = useState<SyncStatus>(getSyncStatus());
   const [user, setUser] = useState<User>(new User());
@@ -148,7 +149,6 @@ function Options() {
         const newSettings = changes.settings.newValue;
         if (newSettings) {
           setRequirePassword(!!newSettings.password);
-          setWhiteListPathsEnabled(newSettings.whiteListPathsEnabled || false);
           setBadgeDisplayFormat(newSettings.badgeDisplayFormat ?? DEFAULT_BADGE_DISPLAY_FORMAT);
         }
       }
@@ -186,13 +186,14 @@ function Options() {
 
   // Initial load.
   useEffect(() => {
-    browser.storage.local.get(['blockedWebsites', 'groupBudgets', 'counters', 'settings', 'quotes']).then((data: Record<string, any>) => {
+    browser.storage.local.get(['blockedWebsites', 'groupBudgets', 'counters', 'settings', 'quotes', 'user']).then((data: Record<string, any>) => {
+      // Use the stored user until the server answers, so Plus features don't flash as locked.
+      if (data.user) setUser((current) => current.authToken ? current : User.fromJSON(data.user));
       if (Array.isArray(data.blockedWebsites)) setBlockedWebsites(data.blockedWebsites);
       if (Array.isArray(data.groupBudgets)) setGroupBudgets(data.groupBudgets);
       if (Array.isArray(data.counters)) setCounters(data.counters);
       if (Array.isArray(data.quotes)) setQuotes(data.quotes);
       if (data.settings) {
-        if (data.settings.whiteListPathsEnabled !== undefined) setWhiteListPathsEnabled(data.settings.whiteListPathsEnabled);
         if (data.settings.badgeDisplayFormat) setBadgeDisplayFormat(data.settings.badgeDisplayFormat);
         if (data.settings.password) setRequirePassword(true);
       }
@@ -241,6 +242,13 @@ function Options() {
     } else {
       setDeleteDialogOpen(true);
     }
+  };
+
+  const openPlusTab = () => {
+    setIsWebsiteDialogOpen(false);
+    setEditingBlockedWebsite(null);
+    setIsAddGlobalTimeBudgetWebsiteDialogOpen(false);
+    setActiveTab("gmplus");
   };
 
   const handleDialogClose = () => {
@@ -331,29 +339,6 @@ function Options() {
   };
 
   // Settings
-
-  const handleWhiteListPathsEnabled = async (checked: boolean) => {
-    setWhiteListPathsEnabled(checked);
-    const now = new Date().toISOString();
-    const result = (await browser.storage.local.get('settings')) as { settings?: Record<string, any> };
-    const settings = { ...(result.settings ?? {}) };
-    settings.whiteListPathsEnabled = checked;
-    settings.whiteListPathsEnabledUpdatedAt = now;
-    await browser.storage.local.set({ settings });
-    syncSettingsBg();
-
-    if (!checked) {
-      // Clear allowedPaths from every blocked website, mark each unsynced.
-      const updated = blockedWebsites.map((w) =>
-        w.allowedPaths.length > 0
-          ? { ...w, allowedPaths: [], updatedAt: now, syncedAt: null }
-          : w
-      );
-      await browser.storage.local.set({ blockedWebsites: updated });
-      setBlockedWebsites(updated);
-      syncBlockedWebsitesBg();
-    }
-  };
 
   const handleBadgeDisplayFormatChange = async (format: BadgeDisplayFormat) => {
     setBadgeDisplayFormat(format);
@@ -479,11 +464,11 @@ function Options() {
 
                   <Dialog open={isAddWebsiteDialogOpen} onOpenChange={handleDialogClose}>
                     <DialogContent className="bg-card" >
-                      <ScrollArea className="max-h-[78dvh] sm:max-h-[800px] ">
+                      <ScrollArea className={DIALOG_SCROLL_AREA}>
                         <div className='bg-card m-2 p-4 rounded-md'>
                           <DialogTitle>{t('options.blockedWebsites.blockTitle')}</DialogTitle>
                           <DialogDescription>
-                            <BlockedWebsiteForm existingRecord={editingBlockedWebsite} whiteListPathsEnabled={whiteListPathsEnabled} callback={handleDialogClose} />
+                            <BlockedWebsiteForm existingRecord={editingBlockedWebsite} callback={handleDialogClose} hasPlus={user.extensionsPlus} onUpgrade={openPlusTab} />
                           </DialogDescription>
                         </div>
                       </ScrollArea>
@@ -498,6 +483,8 @@ function Options() {
                   counters={counters}
                   deleteBlockedWebsite={handleDeleteBlockedWebsite}
                   editBlockedWebsite={handleEditBlockedWebsite}
+                  hasPlus={user.extensionsPlus}
+                  onUpgrade={openPlusTab}
                 />
               </div>
 
@@ -658,6 +645,8 @@ function Options() {
                           <GlobalTimeBudgetTable
                             globalTimeBudgetWebsites={budget.websites}
                             deleteBlockedWebsite={(websiteName: string) => handleDeleteGlobalBlockedWebsite(websiteName)}
+                            hasPlus={user.extensionsPlus}
+                            onUpgrade={openPlusTab}
                           />
                         </div>
                       )}
@@ -673,7 +662,7 @@ function Options() {
 
                 <Dialog open={isEditGlobalTimeBudgetDialogOpen} onOpenChange={() => { setIsEditGlobalTimeBudgetDialogOpen(false) }}>
                   <DialogContent className="bg-card" >
-                    <ScrollArea className="max-h-[78dvh] sm:max-h-[800px] ">
+                    <ScrollArea className={DIALOG_SCROLL_AREA}>
                       <div className='bg-card m-2 p-4 rounded-md'>
                         <DialogTitle>{t('options.groupTimeBudgets.setupTitle')}</DialogTitle>
                         <DialogDescription>
@@ -691,7 +680,7 @@ function Options() {
 
                 <Dialog open={isAddGlobalTimeBudgetWebsiteDialogOpen} onOpenChange={() => { setIsAddGlobalTimeBudgetWebsiteDialogOpen(false) }}>
                   <DialogContent className="bg-card" >
-                    <ScrollArea className="max-h-[78dvh] sm:max-h-[800px] ">
+                    <ScrollArea className={DIALOG_SCROLL_AREA}>
                       <div className='bg-card m-2 p-4 rounded-md'>
                         <DialogTitle>{t('options.groupTimeBudgets.addWebsiteTitle')}</DialogTitle>
                         <DialogDescription>
@@ -699,6 +688,8 @@ function Options() {
                             <GlobalTimeBudgetWebsiteForm
                               budgetId={selectedBudget.id}
                               callback={() => setIsAddGlobalTimeBudgetWebsiteDialogOpen(false)}
+                              hasPlus={user.extensionsPlus}
+                              onUpgrade={openPlusTab}
                             />
                           )}
                         </DialogDescription>
@@ -841,37 +832,6 @@ function Options() {
                     deleteQuote={(record) => { setQuoteToDelete(record); setDeleteQuoteDialogOpen(true); }}
                   />
                 </div>
-
-                <Accordion type="single" collapsible className="w-full bg-muted/50 p-4 mt-4 rounded-2xl">
-                  <AccordionItem value="item-1">
-                    <AccordionTrigger className='text-base'>{t('options.settings.advancedSettings')}</AccordionTrigger>
-                    <AccordionContent>
-                      <div className="flex items-center justify-between max-w-[350px] w-full mt-4">
-                        <div className="flex items-center">
-                          <Label className='text-base' htmlFor="whiteListPathsEnabled">{t('options.settings.whitelistPaths')}</Label>
-                          <TooltipProvider>
-                            <Tooltip delayDuration={0}>
-                              <TooltipTrigger asChild>
-                                <button className="flex items-center justify-center ml-2 rounded-full">
-                                  <Info className="w-4 h-4 text-chart-5" />
-                                </button>
-                              </TooltipTrigger>
-                              <TooltipContent className="bg-primary text-foreground p-2 rounded">
-                                {t('options.settings.whitelistPathsTooltip')}
-                              </TooltipContent>
-                            </Tooltip>
-                          </TooltipProvider>
-                        </div>
-                        <Switch
-                          id="whiteListPathsEnabled"
-                          className='data-[state=unchecked]:bg-background'
-                          checked={whiteListPathsEnabled}
-                          onCheckedChange={handleWhiteListPathsEnabled}
-                        />
-                      </div>
-                    </AccordionContent>
-                  </AccordionItem>
-                </Accordion>
               </div>
             </TabsContent>
 
@@ -881,7 +841,7 @@ function Options() {
 
             <Dialog open={addQuoteDialogOpen} onOpenChange={() => { setAddQuoteDialogOpen(false) }}>
               <DialogContent className="bg-card" >
-                <ScrollArea className="max-h-[78dvh] sm:max-h-[800px] ">
+                <ScrollArea className={DIALOG_SCROLL_AREA}>
                   <div className='bg-card m-2 p-4 rounded-md'>
                     <DialogTitle>{t('options.quotesDialog.addTitle')}</DialogTitle>
                     <DialogDescription>

@@ -537,6 +537,7 @@ export function GMPlus() {
                 {/* Benefits with checkmarks */}
                 <div className="space-y-3">
                   {[
+                    t("gmPlus.benefitWildcards"),
                     t("gmPlus.benefit1"),
                     t("gmPlus.benefit2"),
                     t("gmPlus.benefit3"),

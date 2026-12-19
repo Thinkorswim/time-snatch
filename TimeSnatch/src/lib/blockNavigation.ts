@@ -1,5 +1,3 @@
-import { extractHostnameAndDomain } from "@/lib/utils";
-
 // Leaving a blocked page keeps it in the tab's history, right behind the block
 // screen. Pressing back would land on it again and bounce straight back to the
 // block screen, so a blocked page reached that way is stepped over instead.
@@ -78,12 +76,9 @@ export const createBlockNavigation = () => {
     state.leavingSince = Date.now();
 
     // The check that led here may be stale; never act on a page the user has
-    // already left.
+    // already left. Even on the same site, the new page may be allowed.
     const current = await browser.tabs.get(tabId).catch(() => null);
-    if (
-      !current?.url ||
-      extractHostnameAndDomain(current.url) !== extractHostnameAndDomain(blockedUrl)
-    ) {
+    if (current?.url !== blockedUrl) {
       state.leavingSince = null;
       return "ignored";
     }

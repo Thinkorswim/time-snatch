@@ -17,6 +17,7 @@ common:
   dayOff: "Vrije dag"
   inspiration: "Inspiratie"
   goBack: "Ga terug"
+  paused: "Gepauzeerd"
 
 days:
   full:
@@ -93,9 +94,6 @@ options:
 
   settings:
     title: "Instellingen"
-    advancedSettings: "Geavanceerde instellingen"
-    whitelistPaths: "Witte lijst voor URL-paden inschakelen"
-    whitelistPathsTooltip: "Schakel bij het blokkeren van een site (bijv. youtube.com) de optie in om toegang tot specifieke URL-paden toe te staan (bijv. youtube.com/watch?v=12345678)."
     badgeDisplayFormat: "Badge-weergaveformaat"
     badgeDisplayFormatTooltip: "Kies hoe de tijd wordt weergegeven in de browserbadge. Minutenformaat toont \"25m\", secondenformaat toont \"25:00\"."
     badgeMinutes: "Minuten"
@@ -132,6 +130,18 @@ form:
   subdomainInfoPre: "Deze actie geldt alleen voor"
   subdomainInfoMid: "maar niet voor alle"
   subdomainInfoPost: "sites."
+  wildcard: "Jokerteken"
+  pattern: "Patroon"
+  patternTooltip: "Het deel vóór de eerste / is de site, het deel erna is de pagina. Zonder / vallen alle pagina's van de site eronder."
+  patternHelp: "Gebruik * in plaats van willekeurige tekst om veel pagina's tegelijk te omvatten."
+  patternExamples: "Voorbeelden"
+  exampleEnd: "Alle YouTube Shorts"
+  exampleStart: "Reddit en alle subdomeinen"
+  exampleMiddle: "Livestreams van elk TikTok-account"
+  exampleBothSides: "Elke site met ‘game’ in de naam"
+  exampleSinglePage: "Alleen de startpagina van YouTube"
+  invalidPattern: "Voer een site met een * in, of het adres van een specifieke pagina."
+  wildcardPausedHint: "Jokertekens horen bij Plus. Dit patroon is gepauzeerd totdat je upgradet."
   variableSchedule: "Variabel schema"
   variableScheduleTooltip: "Pas het schema aan voor specifieke dagen van de week."
   timeAllowedPerDay: "Toegestane tijd per dag"
@@ -164,6 +174,7 @@ form:
   urlPathsWhitelistTooltip1: "Voorkomt dat specifieke URL-paden worden geblokkeerd."
   urlPathsWhitelistTooltip2: "Blokkeer bijvoorbeeld youtube.com maar sta youtube.com/watch?v=12345678 toe."
   pathPlaceholder: "Voer te negeren URL-pad in"
+  exceptionHelp: "Gebruik * om veel pagina's tegelijk toe te staan. Blokkeer bijvoorbeeld youtube.com en voeg watch* toe om de video's toegankelijk te houden."
   saveWebsite: "Site opslaan"
   blockWebsite: "Site blokkeren"
   budgetName: "Budgetnaam"
@@ -172,6 +183,7 @@ form:
   addWebsiteButton: "Site toevoegen"
 
 blockedWebsitesTable:
+  alwaysAllowed: "Altijd toegestaan:"
   website: "Website"
   allowedPerDay: "Toegestaan per dag"
   timeLeftToday: "Resterende tijd vandaag"
@@ -279,6 +291,7 @@ gmPlus:
   benefit2: "Synchronisatie tussen apparaten en browsers"
   benefit3: "Toegang tot alle huidige en toekomstige Plus-functies"
   benefit4: "Ondersteun open-source ontwikkeling"
+  benefitWildcards: "Blokkeer specifieke pagina's met jokertekens in Time Snatch"
   includedHeader: "3 extensies + 1 app inbegrepen"
   choosePlan: "Kies je plan"
   planMonthly: "Maandelijks"

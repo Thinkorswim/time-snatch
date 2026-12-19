@@ -11,8 +11,9 @@ const ProgressGlobal = React.forwardRef<
     globalTimeBudget: GroupBudgetRecord | null;
     website: string;
     usedToday: number;
+    paused?: boolean;
   }
->(({ className, globalTimeBudget, website, usedToday, ...props }, ref) => {
+>(({ className, globalTimeBudget, website, usedToday, paused = false, ...props }, ref) => {
   useLocale();
 
   const dayOfTheWeek = (new Date().getDay() + 6) % 7;
@@ -40,11 +41,13 @@ const ProgressGlobal = React.forwardRef<
         <>
           <ProgressPrimitive.Indicator
             className="h-full w-full flex-1 bg-primary transition-all"
-            style={{ transform: `translateX(-${100 - progressPercentage}%)` }}
+            style={{ transform: `translateX(-${100 - (paused ? 0 : progressPercentage)}%)` }}
           />
           <div className="absolute inset-0 flex items-center justify-between px-4 text-sm font-normal text-muted-foreground">
-            <div>{website}</div>
-            {allowed === -1 ? (
+            <div className="truncate mr-2">{website}</div>
+            {paused ? (
+              <div>{t("common.paused")}</div>
+            ) : allowed === -1 ? (
               <div>{t("common.dayOff")}</div>
             ) : (
               <div>{timeDisplayFormat((allowed ?? 0) - usedToday)}</div>

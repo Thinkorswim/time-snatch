@@ -17,6 +17,7 @@ common:
   dayOff: "Día libre"
   inspiration: "Inspiración"
   goBack: "Volver"
+  paused: "En pausa"
 
 days:
   full:
@@ -93,9 +94,6 @@ options:
 
   settings:
     title: "Ajustes"
-    advancedSettings: "Ajustes avanzados"
-    whitelistPaths: "Activar lista blanca de rutas de URL"
-    whitelistPathsTooltip: "Al bloquear un sitio (p. ej. youtube.com) activa la opción para permitir el acceso a rutas de URL específicas (p. ej. youtube.com/watch?v=12345678)."
     badgeDisplayFormat: "Formato de la insignia"
     badgeDisplayFormatTooltip: "Elige cómo se muestra el tiempo en la insignia del navegador. El formato de minutos muestra \"25m\" mientras que el de segundos muestra \"25:00\"."
     badgeMinutes: "Minutos"
@@ -132,6 +130,18 @@ form:
   subdomainInfoPre: "Esta acción solo se aplicará a"
   subdomainInfoMid: "pero no a todos los sitios"
   subdomainInfoPost: "."
+  wildcard: "Comodín"
+  pattern: "Patrón"
+  patternTooltip: "Lo que va antes de la primera / es el sitio y lo que va después es la página. Sin /, se incluyen todas las páginas del sitio."
+  patternHelp: "Usa * en lugar de cualquier texto para abarcar muchas páginas a la vez."
+  patternExamples: "Ejemplos"
+  exampleEnd: "Todos los Shorts de YouTube"
+  exampleStart: "Reddit y todos sus subdominios"
+  exampleMiddle: "Directos de cualquier cuenta de TikTok"
+  exampleBothSides: "Cualquier sitio con «game» en el nombre"
+  exampleSinglePage: "Solo la página principal de YouTube"
+  invalidPattern: "Introduce un sitio con un * o la dirección de una página concreta."
+  wildcardPausedHint: "Los comodines forman parte de Plus. Este está en pausa hasta que actualices."
   variableSchedule: "Horario variable"
   variableScheduleTooltip: "Ajusta el horario para días específicos de la semana."
   timeAllowedPerDay: "Tiempo permitido por día"
@@ -164,6 +174,7 @@ form:
   urlPathsWhitelistTooltip1: "Evita que se bloqueen rutas de URL específicas."
   urlPathsWhitelistTooltip2: "Por ejemplo, bloquear youtube.com pero permitir youtube.com/watch?v=12345678."
   pathPlaceholder: "Introduce la ruta de URL a ignorar"
+  exceptionHelp: "Usa * para permitir muchas páginas a la vez. Por ejemplo, bloquea youtube.com y añade watch* para seguir viendo sus vídeos."
   saveWebsite: "Guardar sitio"
   blockWebsite: "Bloquear sitio"
   budgetName: "Nombre del presupuesto"
@@ -172,6 +183,7 @@ form:
   addWebsiteButton: "Añadir sitio"
 
 blockedWebsitesTable:
+  alwaysAllowed: "Siempre permitido:"
   website: "Sitio web"
   allowedPerDay: "Permitido por día"
   timeLeftToday: "Tiempo restante hoy"
@@ -279,6 +291,7 @@ gmPlus:
   benefit2: "Sincronización entre dispositivos y navegadores"
   benefit3: "Acceso a todas las funciones Plus actuales y futuras"
   benefit4: "Apoyo al desarrollo de código abierto"
+  benefitWildcards: "Bloquea páginas concretas con comodines en Time Snatch"
   includedHeader: "3 extensiones + 1 app incluidas"
   choosePlan: "Elige tu plan"
   planMonthly: "Mensual"

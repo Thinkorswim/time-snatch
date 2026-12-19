@@ -11,12 +11,15 @@ import {
     TableRow,
 } from "@/components/ui/table"
 import { Pencil, Trash2 } from "lucide-react";
+import { WebsiteName } from "@/components/custom/WebsiteName";
 
 type BlockedWebsitesTableProps = {
     blockedWebsites: BlockedWebsiteRecord[];
     counters: CounterRecord[];
     deleteBlockedWebsite: (websiteName: string) => void;
     editBlockedWebsite: (websiteName: string) => void;
+    hasPlus: boolean;
+    onUpgrade: () => void;
 };
 
 export const BlockedWebsitesTable: React.FC<BlockedWebsitesTableProps> = ({
@@ -24,6 +27,8 @@ export const BlockedWebsitesTable: React.FC<BlockedWebsitesTableProps> = ({
     counters,
     deleteBlockedWebsite,
     editBlockedWebsite,
+    hasPlus,
+    onUpgrade,
 }) => {
     useLocale();
     const dayShort = weekdaysShort();
@@ -114,7 +119,7 @@ export const BlockedWebsitesTable: React.FC<BlockedWebsitesTableProps> = ({
                             const { allowed, used } = computeRow(website);
                             return (
                                 <TableRow key={website.website}>
-                                    <TableCell className="font-medium">{website.website}</TableCell>
+                                    <TableCell className="font-medium"><WebsiteName website={website.website} allowedPaths={website.allowedPaths} hasPlus={hasPlus} onUpgrade={onUpgrade} /></TableCell>
                                     <TableCell className={website.variableSchedule ? "flex max-w-[260px] flex-wrap items-center" : ""}>
                                         {website.variableSchedule ? (
                                             dayCircles(website)
@@ -151,7 +156,7 @@ export const BlockedWebsitesTable: React.FC<BlockedWebsitesTableProps> = ({
                     return (
                         <div key={website.website} className="rounded-lg border bg-background p-4">
                             <div className="flex items-start justify-between gap-2">
-                                <div className="font-medium break-all">{website.website}</div>
+                                <div className="font-medium"><WebsiteName website={website.website} allowedPaths={website.allowedPaths} hasPlus={hasPlus} onUpgrade={onUpgrade} /></div>
                                 <div className="flex items-center space-x-3 shrink-0">
                                     <Pencil className="w-5 h-5 text-chart-5 cursor-pointer" onClick={() => editBlockedWebsite(website.website)} />
                                     <Trash2 className="w-5 h-5 text-chart-5 cursor-pointer" onClick={() => deleteBlockedWebsite(website.website)} />

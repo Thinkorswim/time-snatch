@@ -17,6 +17,7 @@ common:
   dayOff: "休止日"
   inspiration: "インスピレーション"
   goBack: "戻る"
+  paused: "一時停止中"
 
 days:
   full:
@@ -93,9 +94,6 @@ options:
 
   settings:
     title: "設定"
-    advancedSettings: "詳細設定"
-    whitelistPaths: "URL パスのホワイトリストを有効にする"
-    whitelistPathsTooltip: "サイト（例: youtube.com）をブロックする際に、特定の URL パス（例: youtube.com/watch?v=12345678）へのアクセスを許可するオプションを有効にします。"
     badgeDisplayFormat: "バッジ表示形式"
     badgeDisplayFormatTooltip: "ブラウザバッジでの時間の表示方法を選択します。分形式は「25m」、秒形式は「25:00」と表示されます。"
     badgeMinutes: "分"
@@ -132,6 +130,18 @@ form:
   subdomainInfoPre: "この操作は次にのみ適用されます:"
   subdomainInfoMid: "ただし、すべての"
   subdomainInfoPost: "のサイトには適用されません。"
+  wildcard: "ワイルドカード"
+  pattern: "パターン"
+  patternTooltip: "最初の / より前がサイト、後ろがページを表します。/ がない場合は、サイトのすべてのページが対象になります。"
+  patternHelp: "* は任意の文字列を表し、多くのページをまとめて指定できます。"
+  patternExamples: "例"
+  exampleEnd: "YouTube ショートすべて"
+  exampleStart: "Reddit とそのすべてのサブドメイン"
+  exampleMiddle: "すべての TikTok アカウントのライブ配信"
+  exampleBothSides: "名前に「game」を含むすべてのサイト"
+  exampleSinglePage: "YouTube のホームページのみ"
+  invalidPattern: "* を含むサイト、または特定のページのアドレスを入力してください。"
+  wildcardPausedHint: "ワイルドカードは Plus の機能です。アップグレードするまで一時停止されます。"
   variableSchedule: "曜日別スケジュール"
   variableScheduleTooltip: "特定の曜日に合わせてスケジュールを調整します。"
   timeAllowedPerDay: "1日の許可時間"
@@ -164,6 +174,7 @@ form:
   urlPathsWhitelistTooltip1: "特定の URL パスがブロックされるのを防ぎます。"
   urlPathsWhitelistTooltip2: "例えば、youtube.com はブロックしつつ youtube.com/watch?v=12345678 は許可します。"
   pathPlaceholder: "無視する URL パスを入力"
+  exceptionHelp: "* を使うと多くのページをまとめて許可できます。例えば、youtube.com をブロックして watch* を追加すると、動画は引き続き視聴できます。"
   saveWebsite: "サイトを保存"
   blockWebsite: "サイトをブロック"
   budgetName: "予算名"
@@ -172,6 +183,7 @@ form:
   addWebsiteButton: "サイトを追加"
 
 blockedWebsitesTable:
+  alwaysAllowed: "常に許可:"
   website: "サイト"
   allowedPerDay: "1日の許可時間"
   timeLeftToday: "本日の残り時間"
@@ -279,6 +291,7 @@ gmPlus:
   benefit2: "デバイスおよびブラウザ間の同期"
   benefit3: "現在および将来のすべての Plus 機能へのアクセス"
   benefit4: "オープンソース開発のサポート"
+  benefitWildcards: "Time Snatch のワイルドカードで特定のページをブロック"
   includedHeader: "3 つの拡張機能 + 1 つのアプリを含む"
   choosePlan: "プランを選択"
   planMonthly: "月額"

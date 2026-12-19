@@ -17,6 +17,7 @@ common:
   dayOff: "Freier Tag"
   inspiration: "Inspiration"
   goBack: "Zurück"
+  paused: "Pausiert"
 
 days:
   full:
@@ -93,9 +94,6 @@ options:
 
   settings:
     title: "Einstellungen"
-    advancedSettings: "Erweiterte Einstellungen"
-    whitelistPaths: "Whitelist für URL-Pfade aktivieren"
-    whitelistPathsTooltip: "Aktiviere beim Blockieren einer Website (z. B. youtube.com) die Option, um den Zugriff auf bestimmte URL-Pfade zu erlauben (z. B. youtube.com/watch?v=12345678)."
     badgeDisplayFormat: "Badge-Anzeigeformat"
     badgeDisplayFormatTooltip: "Wähle, wie die Zeit im Browser-Badge angezeigt wird. Das Minutenformat zeigt \"25m\", das Sekundenformat zeigt \"25:00\"."
     badgeMinutes: "Minuten"
@@ -132,6 +130,18 @@ form:
   subdomainInfoPre: "Diese Aktion gilt nur für"
   subdomainInfoMid: "aber nicht für alle"
   subdomainInfoPost: "Seiten."
+  wildcard: "Platzhalter"
+  pattern: "Muster"
+  patternTooltip: "Der Teil vor dem ersten / ist die Website, der Teil danach die Seite. Ohne / gilt das Muster für alle Seiten der Website."
+  patternHelp: "Verwende * anstelle von beliebigem Text, um viele Seiten auf einmal zu erfassen."
+  patternExamples: "Beispiele"
+  exampleEnd: "Alle YouTube Shorts"
+  exampleStart: "Reddit und alle Subdomains"
+  exampleMiddle: "Livestreams aller TikTok-Konten"
+  exampleBothSides: "Jede Website mit „game“ im Namen"
+  exampleSinglePage: "Nur die YouTube-Startseite"
+  invalidPattern: "Gib eine Website mit einem * oder die Adresse einer bestimmten Seite ein."
+  wildcardPausedHint: "Platzhalter sind Teil von Plus. Dieser ist pausiert, bis du ein Upgrade durchführst."
   variableSchedule: "Variabler Zeitplan"
   variableScheduleTooltip: "Passe den Zeitplan für bestimmte Wochentage an."
   timeAllowedPerDay: "Pro Tag erlaubte Zeit"
@@ -164,6 +174,7 @@ form:
   urlPathsWhitelistTooltip1: "Verhindert, dass bestimmte URL-Pfade blockiert werden."
   urlPathsWhitelistTooltip2: "Blockiere zum Beispiel youtube.com, erlaube aber youtube.com/watch?v=12345678."
   pathPlaceholder: "Zu ignorierenden URL-Pfad eingeben"
+  exceptionHelp: "Verwende *, um viele Seiten auf einmal zu erlauben. Blockiere zum Beispiel youtube.com und füge watch* hinzu, damit die Videos erreichbar bleiben."
   saveWebsite: "Website speichern"
   blockWebsite: "Website blockieren"
   budgetName: "Budget-Name"
@@ -172,6 +183,7 @@ form:
   addWebsiteButton: "Website hinzufügen"
 
 blockedWebsitesTable:
+  alwaysAllowed: "Immer erlaubt:"
   website: "Website"
   allowedPerDay: "Pro Tag erlaubt"
   timeLeftToday: "Heute verbleibend"
@@ -279,6 +291,7 @@ gmPlus:
   benefit2: "Geräte- und browserübergreifende Synchronisation"
   benefit3: "Zugang zu allen aktuellen und zukünftigen Plus-Funktionen"
   benefit4: "Unterstützung der Open-Source-Entwicklung"
+  benefitWildcards: "Bestimmte Seiten mit Platzhaltern in Time Snatch blockieren"
   includedHeader: "3 Erweiterungen + 1 App inklusive"
   choosePlan: "Wähle deinen Plan"
   planMonthly: "Monatlich"

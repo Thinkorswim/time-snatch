@@ -17,6 +17,7 @@ common:
   dayOff: "Выходной"
   inspiration: "Вдохновение"
   goBack: "Назад"
+  paused: "Приостановлено"
 
 days:
   full:
@@ -93,9 +94,6 @@ options:
 
   settings:
     title: "Настройки"
-    advancedSettings: "Расширенные настройки"
-    whitelistPaths: "Включить белый список путей URL"
-    whitelistPathsTooltip: "При блокировке сайта (напр. youtube.com) включите параметр, чтобы разрешить доступ к определённым путям URL (напр. youtube.com/watch?v=12345678)."
     badgeDisplayFormat: "Формат значка"
     badgeDisplayFormatTooltip: "Выберите, как отображается время на значке браузера. Формат минут показывает \"25m\", формат секунд — \"25:00\"."
     badgeMinutes: "Минуты"
@@ -132,6 +130,18 @@ form:
   subdomainInfoPre: "Это действие применится только к"
   subdomainInfoMid: "но не ко всем сайтам"
   subdomainInfoPost: "."
+  wildcard: "Шаблон"
+  pattern: "Шаблон адреса"
+  patternTooltip: "Часть до первого / — это сайт, часть после — страница. Без / шаблон охватывает все страницы сайта."
+  patternHelp: "Используйте * вместо любого текста, чтобы охватить сразу много страниц."
+  patternExamples: "Примеры"
+  exampleEnd: "Все YouTube Shorts"
+  exampleStart: "Reddit и все его поддомены"
+  exampleMiddle: "Трансляции любого аккаунта TikTok"
+  exampleBothSides: "Любой сайт с «game» в названии"
+  exampleSinglePage: "Только главная страница YouTube"
+  invalidPattern: "Введите сайт со знаком * или адрес конкретной страницы."
+  wildcardPausedHint: "Шаблоны входят в Plus. Этот приостановлен, пока вы не перейдёте на Plus."
   variableSchedule: "Переменное расписание"
   variableScheduleTooltip: "Настройте расписание для определённых дней недели."
   timeAllowedPerDay: "Разрешённое время в день"
@@ -164,6 +174,7 @@ form:
   urlPathsWhitelistTooltip1: "Предотвращает блокировку определённых путей URL."
   urlPathsWhitelistTooltip2: "Например, заблокировать youtube.com, но разрешить youtube.com/watch?v=12345678."
   pathPlaceholder: "Введите путь URL для игнорирования"
+  exceptionHelp: "Используйте *, чтобы разрешить сразу много страниц. Например, заблокируйте youtube.com и добавьте watch*, чтобы видео оставались доступны."
   saveWebsite: "Сохранить сайт"
   blockWebsite: "Заблокировать сайт"
   budgetName: "Название бюджета"
@@ -172,6 +183,7 @@ form:
   addWebsiteButton: "Добавить сайт"
 
 blockedWebsitesTable:
+  alwaysAllowed: "Всегда разрешено:"
   website: "Сайт"
   allowedPerDay: "Разрешено в день"
   timeLeftToday: "Осталось сегодня"
@@ -279,6 +291,7 @@ gmPlus:
   benefit2: "Синхронизация между устройствами и браузерами"
   benefit3: "Доступ ко всем текущим и будущим функциям Plus"
   benefit4: "Поддержка разработки с открытым исходным кодом"
+  benefitWildcards: "Блокировка отдельных страниц по шаблону в Time Snatch"
   includedHeader: "Включено: 3 расширения + 1 приложение"
   choosePlan: "Выберите ваш план"
   planMonthly: "Месячный"

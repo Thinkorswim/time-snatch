@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import './style.css';
 import '~/assets/global.css';
-import { extractHostnameAndDomain } from '@/lib/utils'
+import { isPaused, websiteApplies } from '@/lib/patterns'
 import { Progress } from "@/components/ui/progress"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -50,19 +50,18 @@ function Popup() {
   const visibleGroupBudgets = groupBudgets.filter((g) => !g.deletedAt);
 
   // Apply current-tab highlight + auto-tab-switch logic.
-  const applyCurrentTabHighlight = (websites: BlockedWebsiteRecord[], budgets: GroupBudgetRecord[]) => {
+  const applyCurrentTabHighlight = (websites: BlockedWebsiteRecord[], budgets: GroupBudgetRecord[], hasPlus: boolean) => {
     browser.tabs.query({ active: true, currentWindow: true }).then((tabs) => {
-      if (!tabs?.[0]?.url) return;
-      const website = extractHostnameAndDomain(tabs[0].url);
-      if (!website) return;
+      const url = tabs?.[0]?.url;
+      if (!url) return;
 
-      const isInBlocked = websites.some((w) => !w.deletedAt && w.website === website);
-      if (isInBlocked) {
-        setHighlightedWebsite(website);
+      const blocked = websites.find((w) => !w.deletedAt && websiteApplies(w.website, url, hasPlus));
+      if (blocked) {
+        setHighlightedWebsite(blocked.website);
         return;
       }
 
-      const isInGroup = budgets.some((g) => !g.deletedAt && g.websites.includes(website));
+      const isInGroup = budgets.some((g) => !g.deletedAt && g.websites.some((w) => websiteApplies(w, url, hasPlus)));
       if (isInGroup) {
         setActiveTab('globalTimeBudget');
       }
@@ -72,7 +71,7 @@ function Popup() {
   useEffect(() => {
     browser.runtime.connect();
 
-    browser.storage.local.get(["user", "blockedWebsites", "groupBudgets", "counters"]).then(async (data) => {
+    browser.storage.local.get(["user", "blockedWebsites", "groupBudgets", "counters"]).then(async (data: Record<string, any>) => {
       if (data.user?.extensionsPlus) setIsProUser(true);
 
       const websites: BlockedWebsiteRecord[] = Array.isArray(data.blockedWebsites) ? data.blockedWebsites : [];
@@ -82,7 +81,7 @@ function Popup() {
       setBlockedWebsites(websites);
       setGroupBudgets(budgets);
       setCounters(counterRows);
-      applyCurrentTabHighlight(websites, budgets);
+      applyCurrentTabHighlight(websites, budgets, data.user?.extensionsPlus === true);
 
       // Pull fresh data + counters from server in background for Pro users.
       // Skipped without the API host permission — the requests would just be
@@ -101,6 +100,7 @@ function Popup() {
           applyCurrentTabHighlight(
             Array.isArray(fresh.blockedWebsites) ? fresh.blockedWebsites : websites,
             Array.isArray(fresh.groupBudgets) ? fresh.groupBudgets : budgets,
+            true,
           );
         }).catch(() => {});
       }
@@ -171,6 +171,7 @@ function Popup() {
                       key={record.website}
                       blockedWebsite={record}
                       usedToday={usedToday}
+                      paused={isPaused(record.website, extensionsPlusUser)}
                       className={`w-[90%] mx-auto mb-2 font-medium ${index === 0 && record.website === highlightedWebsite ? 'border-2 border-chart-3' : ''}`}
                     />
                   );
@@ -198,6 +199,7 @@ function Popup() {
                           globalTimeBudget={budget}
                           website={website}
                           usedToday={usedToday}
+                          paused={isPaused(website, extensionsPlusUser)}
                           className={`w-[90%] mx-auto mb-2 font-medium`}
                         />
                       ))}

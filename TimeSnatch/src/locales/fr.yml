@@ -17,6 +17,7 @@ common:
   dayOff: "Jour de repos"
   inspiration: "Inspiration"
   goBack: "Retour"
+  paused: "En pause"
 
 days:
   full:
@@ -93,9 +94,6 @@ options:
 
   settings:
     title: "Paramètres"
-    advancedSettings: "Paramètres avancés"
-    whitelistPaths: "Activer la liste blanche des chemins d'URL"
-    whitelistPathsTooltip: "Lors du blocage d'un site (ex. youtube.com), activez l'option pour autoriser l'accès à des chemins d'URL spécifiques (ex. youtube.com/watch?v=12345678)."
     badgeDisplayFormat: "Format d'affichage du badge"
     badgeDisplayFormatTooltip: "Choisissez comment le temps est affiché dans le badge du navigateur. Le format minutes affiche \"25m\" tandis que le format secondes affiche \"25:00\"."
     badgeMinutes: "Minutes"
@@ -132,6 +130,18 @@ form:
   subdomainInfoPre: "Cette action s'appliquera uniquement à"
   subdomainInfoMid: "mais pas à tous les sites"
   subdomainInfoPost: "."
+  wildcard: "Joker"
+  pattern: "Motif"
+  patternTooltip: "La partie avant le premier / est le site, la partie après est la page. Sans /, toutes les pages du site sont incluses."
+  patternHelp: "Utilisez * à la place de n'importe quel texte pour couvrir plusieurs pages à la fois."
+  patternExamples: "Exemples"
+  exampleEnd: "Tous les Shorts YouTube"
+  exampleStart: "Reddit et tous ses sous-domaines"
+  exampleMiddle: "Les directs de n'importe quel compte TikTok"
+  exampleBothSides: "Tout site dont le nom contient « game »"
+  exampleSinglePage: "Uniquement la page d'accueil de YouTube"
+  invalidPattern: "Saisissez un site contenant un * ou l'adresse d'une page précise."
+  wildcardPausedHint: "Les jokers font partie de Plus. Celui-ci est en pause jusqu'à ce que vous passiez à Plus."
   variableSchedule: "Horaire variable"
   variableScheduleTooltip: "Ajustez l'horaire pour des jours spécifiques de la semaine."
   timeAllowedPerDay: "Temps autorisé par jour"
@@ -164,6 +174,7 @@ form:
   urlPathsWhitelistTooltip1: "Empêche le blocage de chemins d'URL spécifiques."
   urlPathsWhitelistTooltip2: "Par exemple, bloquer youtube.com mais autoriser youtube.com/watch?v=12345678."
   pathPlaceholder: "Saisir le chemin d'URL à ignorer"
+  exceptionHelp: "Utilisez * pour autoriser plusieurs pages à la fois. Par exemple, bloquez youtube.com et ajoutez watch* pour garder l'accès à ses vidéos."
   saveWebsite: "Enregistrer le site"
   blockWebsite: "Bloquer le site"
   budgetName: "Nom du budget"
@@ -172,6 +183,7 @@ form:
   addWebsiteButton: "Ajouter un site"
 
 blockedWebsitesTable:
+  alwaysAllowed: "Toujours autorisé :"
   website: "Site web"
   allowedPerDay: "Autorisé par jour"
   timeLeftToday: "Temps restant aujourd'hui"
@@ -279,6 +291,7 @@ gmPlus:
   benefit2: "Synchronisation entre appareils et navigateurs"
   benefit3: "Accès à toutes les fonctionnalités Plus actuelles et futures"
   benefit4: "Soutien au développement open source"
+  benefitWildcards: "Bloquez des pages précises avec des jokers dans Time Snatch"
   includedHeader: "3 extensions + 1 app inclus"
   choosePlan: "Choisissez votre formule"
   planMonthly: "Mensuel"

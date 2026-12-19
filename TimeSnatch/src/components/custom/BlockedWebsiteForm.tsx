@@ -5,7 +5,9 @@ import { Switch } from "@/components/ui/switch"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 import { Check, Info, Plus, Trash, Trash2, X } from "lucide-react";
 import { Button } from '@/components/ui/button';
-import { validateURL, extractHostnameAndDomain, hasSubdomain, extractHighLevelDomain, timeDisplayFormat, numberToDay } from '@/lib/utils';
+import { validateURL, timeDisplayFormat, numberToDay } from '@/lib/utils';
+import { isPattern, isWildcardPath, normalizeAllowedPath, siteOf } from '@/lib/patterns';
+import { WebsiteField, WebsiteSubmitButton, resolveWebsite, type WebsiteMode } from '@/components/custom/WebsiteField';
 import { t, useLocale, weekdaysShort } from "@/lib/i18n";
 import { RoundSlider, ISettingsPointer } from 'mz-react-round-slider';
 import { syncBlockedWebsitesBg, type BlockedWebsiteRecord } from '@/lib/sync';
@@ -14,7 +16,8 @@ import { useIsMobile } from '@/hooks/use-mobile';
 interface BlockedWebsiteFormProps {
     callback?: () => void;
     existingRecord?: BlockedWebsiteRecord | null;
-    whiteListPathsEnabled?: boolean;
+    hasPlus: boolean;
+    onUpgrade: () => void;
 }
 
 const blankRecord = (): BlockedWebsiteRecord => ({
@@ -30,7 +33,7 @@ const blankRecord = (): BlockedWebsiteRecord => ({
     syncedAt: null,
 });
 
-export const BlockedWebsiteForm: React.FC<BlockedWebsiteFormProps> = ({ callback, existingRecord, whiteListPathsEnabled }) => {
+export const BlockedWebsiteForm: React.FC<BlockedWebsiteFormProps> = ({ callback, existingRecord, hasPlus, onUpgrade }) => {
     useLocale();
     const isMobile = useIsMobile();
     const dayShort = weekdaysShort();
@@ -38,7 +41,7 @@ export const BlockedWebsiteForm: React.FC<BlockedWebsiteFormProps> = ({ callback
     const initialScheduleEnabled = initialBlockedWebsiteData.scheduledBlockRanges.length > 0;
 
     const [websiteValue, setWebsiteValue] = useState(initialBlockedWebsiteData.website);
-    const [websiteSubDomainInfo, setWebsiteSubDomainInfo] = useState<React.ReactNode>(null);
+    const [websiteMode, setWebsiteMode] = useState<WebsiteMode>(isPattern(initialBlockedWebsiteData.website) ? 'wildcard' : 'website');
     const [isValidWebsite, setIsValidWebsite] = useState(true);
 
     const [isIncognitoEnabled, setIsIncognitoEnabled] = useState(initialBlockedWebsiteData.blockIncognito);
@@ -58,7 +61,6 @@ export const BlockedWebsiteForm: React.FC<BlockedWebsiteFormProps> = ({ callback
     const websiteInputRef = useRef<HTMLInputElement | null>(null);
     const redirectInputRef = useRef<HTMLInputElement | null>(null);
     const enableAllowedPathButtonRef = useRef<HTMLInputElement | null>(null);
-    const newAllowedPathInputRef = useRef<HTMLInputElement>(null);
 
     const [isVariableScheduleEnabled, setIsVariableScheduleEnabled] = useState(initialBlockedWebsiteData.variableSchedule);
     const [selectedDay, setSelectedDay] = useState<number>(0);
@@ -103,6 +105,21 @@ export const BlockedWebsiteForm: React.FC<BlockedWebsiteFormProps> = ({ callback
 
     const [isAllowedPathsEnabled, setIsAllowedPathsEnabled] = useState(initialBlockedWebsiteData.allowedPaths.length != 0);
     const [allowedPathsArray, setAllowedPathsArray] = useState(initialBlockedWebsiteData.allowedPaths);
+    const [newAllowedPath, setNewAllowedPath] = useState("");
+
+    // Includes a path that was typed but not added yet, so saving doesn't lose it.
+    const pendingAllowedPath = normalizeAllowedPath(newAllowedPath, websiteValue);
+    const allowedPaths = !isAllowedPathsEnabled
+        ? []
+        : pendingAllowedPath && !allowedPathsArray.includes(pendingAllowedPath)
+            ? [...allowedPathsArray, pendingAllowedPath]
+            : allowedPathsArray;
+
+    // Exceptions saved before Plus ended don't get in the way of other edits.
+    const hasNewWildcardPath = allowedPaths.some(
+        (path) => isWildcardPath(path) && !initialBlockedWebsiteData.allowedPaths.includes(path)
+    );
+    const needsPlus = !hasPlus && (websiteMode === 'wildcard' || hasNewWildcardPath);
 
     const handleVariableScheduleEnabledChange = (checked: boolean) => {
         if (!checked) {
@@ -251,13 +268,7 @@ export const BlockedWebsiteForm: React.FC<BlockedWebsiteFormProps> = ({ callback
 
     // Add or update the blocked website in storage
     const addBlockedWebsite = async () => {
-        if (!validateURL(websiteValue)) {
-            setIsValidWebsite(false);
-            websiteInputRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
-            websiteInputRef.current?.focus();
-            return;
-        }
-        const realUrl = extractHostnameAndDomain(websiteValue);
+        const realUrl = resolveWebsite(websiteMode, websiteValue);
         if (!realUrl) {
             setIsValidWebsite(false);
             websiteInputRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -288,7 +299,7 @@ export const BlockedWebsiteForm: React.FC<BlockedWebsiteFormProps> = ({ callback
             variableSchedule: isVariableScheduleEnabled,
             redirectUrl: isRedirectEnabled ? redirectValue : "",
             scheduledBlockRanges,
-            allowedPaths: allowedPathsArray,
+            allowedPaths,
             updatedAt: now,
             deletedAt: null,
             syncedAt: null,
@@ -333,28 +344,21 @@ export const BlockedWebsiteForm: React.FC<BlockedWebsiteFormProps> = ({ callback
         setTimeAllowedMinutes([{ value: 5 }]);
         setTimeAllowedHours([{ value: 0 }]);
         setScheduleTimesArray([[{ value: 180 }, { value: 660 }]]);
-        setWebsiteSubDomainInfo(null);
+        setWebsiteMode('website');
         setAllowedPathsArray([]);
+        setNewAllowedPath("");
     };
 
-    const handleWebsiteInput = (e: React.FocusEvent<HTMLInputElement>) => {
-        const inputValue = e.target.value;
-        setWebsiteValue(inputValue);
-        const domain = extractHostnameAndDomain(inputValue);
-        if (inputValue && hasSubdomain(inputValue)) {
-            setWebsiteSubDomainInfo(
-                <>
-                    {t('form.subdomainInfoPre')} <span className='font-bold'>{domain}</span> {t('form.subdomainInfoMid')} <span className='font-bold'>{extractHighLevelDomain(inputValue)}</span> {t('form.subdomainInfoPost')}
-                </>
-            );
-        } else {
-            setWebsiteSubDomainInfo(null);
-        }
-    }
+    const handleWebsiteChange = (value: string) => {
+        setWebsiteValue(value);
+        setIsValidWebsite(true);
+    };
 
-    const addAllowedPath = (path: string) => {
-        setAllowedPathsArray(prev => [...prev, path]);
-    }
+    const addAllowedPath = () => {
+        if (!pendingAllowedPath) return;
+        setAllowedPathsArray(allowedPaths);
+        setNewAllowedPath("");
+    };
 
     // Method to remove allowed path
     const removeAllowedPath = (index: number) => {
@@ -363,26 +367,14 @@ export const BlockedWebsiteForm: React.FC<BlockedWebsiteFormProps> = ({ callback
 
     return (
         <div className="w-[99%] mx-auto">
-            <div className="mt-5">
-                <div className="mt-5 flex items-center" >
-                    <Label htmlFor="websiteName"> {t('form.website')} </Label>
-                    <TooltipProvider>
-                        <Tooltip delayDuration={0}>
-                            <TooltipTrigger asChild >
-                                <button tabIndex={-1} className="flex items-center justify-center ml-2 rounded-full" >
-                                    <Info className="w-4 h-4 text-chart-5" />
-                                </button>
-                            </TooltipTrigger>
-                            <TooltipContent className="bg-primary text-foreground p-2 rounded" >
-                                {t('form.websiteTooltip')}
-                            </TooltipContent>
-                        </Tooltip>
-                    </TooltipProvider>
-                </div>
-                <Input ref={websiteInputRef} className='mt-2' id="websiteName" value={websiteValue} placeholder={t('form.websitePlaceholder')} onChange={handleWebsiteInput} />
-                {!isValidWebsite && <p className="text-red-500 text-sm mt-2">{t('form.invalidUrl')}</p>}
-                {websiteSubDomainInfo && <p className="text-sm mt-2">{websiteSubDomainInfo}</p>}
-            </div>
+            <WebsiteField
+                mode={websiteMode}
+                onModeChange={(mode) => { setWebsiteMode(mode); setIsValidWebsite(true); }}
+                value={websiteValue}
+                onValueChange={handleWebsiteChange}
+                showError={!isValidWebsite}
+                inputRef={websiteInputRef}
+            />
 
             <div className="mt-5 flex items-center justify-between max-w-[250px]">
                 <div className="flex items-center">
@@ -886,83 +878,79 @@ export const BlockedWebsiteForm: React.FC<BlockedWebsiteFormProps> = ({ callback
                     )}
             </div>
 
-            {whiteListPathsEnabled && (
-                <div className="mt-5" ref={enableAllowedPathButtonRef}>
-                    <div className="flex items-center justify-between max-w-[250px]" >
-                        <div className="flex items-center" >
-                            <Label htmlFor="CustomPathes-enabled"> {t('form.urlPathsWhitelist')} </Label>
-                            <TooltipProvider>
-                                <Tooltip delayDuration={0}>
-                                    <TooltipTrigger asChild >
-                                        <button className="flex items-center justify-center ml-2 rounded-full" >
-                                            <Info className="w-4 h-4 text-chart-5" />
-                                        </button>
-                                    </TooltipTrigger>
-                                    <TooltipContent className="bg-primary text-foreground p-2 rounded " >
-                                        {t('form.urlPathsWhitelistTooltip1')} <br /> {t('form.urlPathsWhitelistTooltip2')}
-                                    </TooltipContent>
-                                </Tooltip>
-                            </TooltipProvider>
-                        </div>
-                        <Switch
-                            className="ml-2"
-                            id="CustomPathes-enabled"
-                            checked={isAllowedPathsEnabled}
-                            onCheckedChange={(checked) => setIsAllowedPathsEnabled(checked)}
-                        />
+            <div className="mt-5" ref={enableAllowedPathButtonRef}>
+                <div className="flex items-center justify-between max-w-[250px]" >
+                    <div className="flex items-center" >
+                        <Label htmlFor="CustomPathes-enabled"> {t('form.urlPathsWhitelist')} </Label>
+                        <TooltipProvider>
+                            <Tooltip delayDuration={0}>
+                                <TooltipTrigger asChild >
+                                    <button className="flex items-center justify-center ml-2 rounded-full" >
+                                        <Info className="w-4 h-4 text-chart-5" />
+                                    </button>
+                                </TooltipTrigger>
+                                <TooltipContent className="bg-primary text-foreground p-2 rounded " >
+                                    {t('form.urlPathsWhitelistTooltip1')} <br /> {t('form.urlPathsWhitelistTooltip2')}
+                                </TooltipContent>
+                            </Tooltip>
+                        </TooltipProvider>
                     </div>
-                    {
-                        isAllowedPathsEnabled && (
-                            <>
-                                <div className="flex items-center mt-3">
-                                    <Label className='mr-1'> {websiteValue}/ </Label>
-                                    <Input
-                                        className="flex-grow"
-                                        ref={newAllowedPathInputRef}
-                                        placeholder={t('form.pathPlaceholder')}
-                                    />
-                                    <Button
-                                        className="ml-2"
-                                        onClick={() => {
-                                            const newValue = newAllowedPathInputRef.current?.value;
-                                            if (newValue) {
-                                                addAllowedPath(newValue);
-                                                if (newAllowedPathInputRef.current) {
-                                                    newAllowedPathInputRef.current.value = "";
-                                                }
-                                            }
-                                        }}
-                                    > {t('common.add')} </Button>
-                                </div>
+                    <Switch
+                        className="ml-2"
+                        id="CustomPathes-enabled"
+                        checked={isAllowedPathsEnabled}
+                        onCheckedChange={(checked) => setIsAllowedPathsEnabled(checked)}
+                    />
+                </div>
+                {
+                    isAllowedPathsEnabled && (
+                        <>
+                            <p className="text-sm mt-3">{t('form.exceptionHelp')}</p>
+                            <div className="flex items-center mt-3">
+                                <Label className='mr-1' htmlFor="newAllowedPath"> {siteOf(websiteValue)}/ </Label>
+                                <Input
+                                    id="newAllowedPath"
+                                    className="flex-grow"
+                                    value={newAllowedPath}
+                                    onChange={(e) => setNewAllowedPath(e.target.value)}
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter') addAllowedPath();
+                                    }}
+                                    placeholder={t('form.pathPlaceholder')}
+                                />
+                                <Button className="ml-2" onClick={addAllowedPath}> {t('common.add')} </Button>
+                            </div>
 
-                                {allowedPathsArray.map((pathname: string, i: number) => (
-                                    <div key={i}>
-                                        <div className='flex items-center mt-2'>
-                                            <div
-                                                className="mt-2 flex-grow break-all"
-                                                style={{ wordBreak: 'break-all', overflowWrap: 'break-word' }}
-                                            >
-                                                {websiteValue}/{pathname}
-                                            </div>
-                                            <div
-                                                className="ml-2 mt-2 cursor-pointer text-chart-5"
-                                                onClick={() => removeAllowedPath(i)}
-                                            >
-                                                <Trash2 className="h-5 w-5" />
-                                            </div>
+                            {allowedPathsArray.map((pathname: string, i: number) => (
+                                <div key={i}>
+                                    <div className='flex items-center mt-2'>
+                                        <div
+                                            className="mt-2 flex-grow break-all"
+                                            style={{ wordBreak: 'break-all', overflowWrap: 'break-word' }}
+                                        >
+                                            {siteOf(websiteValue)}/{pathname}
+                                        </div>
+                                        <div
+                                            className="ml-2 mt-2 cursor-pointer text-chart-5"
+                                            onClick={() => removeAllowedPath(i)}
+                                        >
+                                            <Trash2 className="h-5 w-5" />
                                         </div>
                                     </div>
-                                ))}
-                            </>
-                        )
-                    }
-                </div>
-            )}
-
-
-            <div className='w-full text-right mb-2'>
-                <Button className="mt-8" onClick={addBlockedWebsite}>  {existingRecord ? t('form.saveWebsite') : t('form.blockWebsite')} </Button>
+                                </div>
+                            ))}
+                        </>
+                    )
+                }
             </div>
+
+            <WebsiteSubmitButton
+                needsPlus={needsPlus}
+                onSubmit={addBlockedWebsite}
+                onUpgrade={onUpgrade}
+            >
+                {existingRecord ? t('form.saveWebsite') : t('form.blockWebsite')}
+            </WebsiteSubmitButton>
 
         </div >
 

@@ -341,7 +341,7 @@ export const syncQuotes = async (authToken: string): Promise<void> => {
 
 // Settings
 
-const SETTING_FIELDS = ["password", "whiteListPathsEnabled", "badgeDisplayFormat"] as const;
+const SETTING_FIELDS = ["password", "badgeDisplayFormat"] as const;
 
 export const syncSettings = async (authToken: string): Promise<void> => {
   const { settings: localRaw } = (await browser.storage.local.get("settings")) as {

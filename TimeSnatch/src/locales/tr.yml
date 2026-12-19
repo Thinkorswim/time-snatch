@@ -17,6 +17,7 @@ common:
   dayOff: "İzin günü"
   inspiration: "İlham"
   goBack: "Geri dön"
+  paused: "Duraklatıldı"
 
 days:
   full:
@@ -93,9 +94,6 @@ options:
 
   settings:
     title: "Ayarlar"
-    advancedSettings: "Gelişmiş ayarlar"
-    whitelistPaths: "URL yolları beyaz listesini etkinleştir"
-    whitelistPathsTooltip: "Bir siteyi (ör. youtube.com) engellerken, belirli URL yollarına (ör. youtube.com/watch?v=12345678) erişime izin verme seçeneğini etkinleştir."
     badgeDisplayFormat: "Rozet görüntü biçimi"
     badgeDisplayFormatTooltip: "Tarayıcı rozetinde zamanın nasıl gösterileceğini seçin. Dakika biçimi \"25m\", saniye biçimi ise \"25:00\" gösterir."
     badgeMinutes: "Dakika"
@@ -132,6 +130,18 @@ form:
   subdomainInfoPre: "Bu işlem yalnızca şuna uygulanacak:"
   subdomainInfoMid: "ancak tüm"
   subdomainInfoPost: "sitelerine değil."
+  wildcard: "Joker"
+  pattern: "Kalıp"
+  patternTooltip: "İlk / işaretinden önceki kısım site, sonraki kısım sayfadır. / yoksa sitenin tüm sayfaları kapsanır."
+  patternHelp: "Birçok sayfayı tek seferde kapsamak için herhangi bir metnin yerine * kullan."
+  patternExamples: "Örnekler"
+  exampleEnd: "Tüm YouTube Shorts videoları"
+  exampleStart: "Reddit ve tüm alt alan adları"
+  exampleMiddle: "Herhangi bir TikTok hesabının canlı yayınları"
+  exampleBothSides: "Adında “game” geçen tüm siteler"
+  exampleSinglePage: "Yalnızca YouTube ana sayfası"
+  invalidPattern: "İçinde * olan bir site veya belirli bir sayfanın adresini gir."
+  wildcardPausedHint: "Jokerler Plus'a dahildir. Bu kalıp, sen yükseltene kadar duraklatıldı."
   variableSchedule: "Değişken program"
   variableScheduleTooltip: "Haftanın belirli günleri için programı ayarla."
   timeAllowedPerDay: "Günlük izin verilen süre"
@@ -164,6 +174,7 @@ form:
   urlPathsWhitelistTooltip1: "Belirli URL yollarının engellenmesini önler."
   urlPathsWhitelistTooltip2: "Örneğin, youtube.com'u engelle ama youtube.com/watch?v=12345678'e izin ver."
   pathPlaceholder: "Yok sayılacak URL yolunu gir"
+  exceptionHelp: "Birçok sayfaya aynı anda izin vermek için * kullan. Örneğin, youtube.com'u engelle ve videoları açık tutmak için watch* ekle."
   saveWebsite: "Siteyi kaydet"
   blockWebsite: "Siteyi engelle"
   budgetName: "Bütçe adı"
@@ -172,6 +183,7 @@ form:
   addWebsiteButton: "Site ekle"
 
 blockedWebsitesTable:
+  alwaysAllowed: "Her zaman izinli:"
   website: "Site"
   allowedPerDay: "Günlük izin verilen"
   timeLeftToday: "Bugün kalan süre"
@@ -279,6 +291,7 @@ gmPlus:
   benefit2: "Cihazlar ve tarayıcılar arası senkronizasyon"
   benefit3: "Mevcut ve gelecekteki tüm Plus özelliklerine erişim"
   benefit4: "Açık kaynak geliştirmeyi destekleyin"
+  benefitWildcards: "Time Snatch'te jokerlerle belirli sayfaları engelle"
   includedHeader: "3 uzantı + 1 uygulama dahil"
   choosePlan: "Planınızı seçin"
   planMonthly: "Aylık"

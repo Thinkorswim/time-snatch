@@ -19,6 +19,7 @@ common:
   dayOff: "Day Off"
   inspiration: "Inspiration"
   goBack: "Go back"
+  paused: "Paused"
 
 days:
   full:
@@ -97,9 +98,6 @@ options:
 
   settings:
     title: "Settings"
-    advancedSettings: "Advanced Settings"
-    whitelistPaths: "Enable Whitelisting of URL Paths"
-    whitelistPathsTooltip: "When blocking a website (e.g. youtube.com) enable the option to allow access to specific URL paths(e.g. youtube.com/watch?v=12345678)."
     badgeDisplayFormat: "Badge Display Format"
     badgeDisplayFormatTooltip: 'Choose how time is displayed in the browser badge. Minutes format shows "25m" while seconds format shows "25:00".'
     badgeMinutes: "Minutes"
@@ -136,6 +134,18 @@ form:
   subdomainInfoPre: "This action will only apply to"
   subdomainInfoMid: "but not all"
   subdomainInfoPost: "sites."
+  wildcard: "Wildcard"
+  pattern: "Pattern"
+  patternTooltip: "The part before the first / is the site, the part after it is the page. Without a /, every page of the site is covered."
+  patternHelp: "Use * in place of any text to cover many pages at once."
+  patternExamples: "Examples"
+  exampleEnd: "All YouTube Shorts"
+  exampleStart: "Reddit and all of its subdomains"
+  exampleMiddle: "Live streams from any TikTok account"
+  exampleBothSides: "Any website with “game” in its name"
+  exampleSinglePage: "Only the YouTube homepage"
+  invalidPattern: "Enter a site with a * in it, or the address of a specific page."
+  wildcardPausedHint: "Wildcards are part of Plus. This one is paused until you upgrade."
   variableSchedule: "Variable Schedule"
   variableScheduleTooltip: "Adjust the schedule for specific days of the week."
   timeAllowedPerDay: "Time Allowed Per Day"
@@ -168,6 +178,7 @@ form:
   urlPathsWhitelistTooltip1: "Prevent specific URL paths from being blocked."
   urlPathsWhitelistTooltip2: "For example, block youtube.com but allow youtube.com/watch?v=12345678."
   pathPlaceholder: "Enter URL path to be ignored"
+  exceptionHelp: "Use * to allow many pages at once. For example, block youtube.com and add watch* to keep its videos open."
   saveWebsite: "Save Website"
   blockWebsite: "Block Website"
   budgetName: "Budget Name"
@@ -176,6 +187,7 @@ form:
   addWebsiteButton: "Add Website"
 
 blockedWebsitesTable:
+  alwaysAllowed: "Always allowed:"
   website: "Website"
   allowedPerDay: "Allowed Per Day"
   timeLeftToday: "Time Left Today"
@@ -284,6 +296,7 @@ gmPlus:
   benefit2: "Cross-device & cross-browser sync"
   benefit3: "Access to all current and future plus features"
   benefit4: "Support open-source development"
+  benefitWildcards: "Block specific pages with wildcards in Time Snatch"
   includedHeader: "3 Extensions + 1 App Included"
   choosePlan: "Choose your plan"
   planMonthly: "Monthly"

@@ -17,6 +17,7 @@ common:
   dayOff: "Dzień wolny"
   inspiration: "Inspiracja"
   goBack: "Wróć"
+  paused: "Wstrzymano"
 
 days:
   full:
@@ -93,9 +94,6 @@ options:
 
   settings:
     title: "Ustawienia"
-    advancedSettings: "Ustawienia zaawansowane"
-    whitelistPaths: "Włącz białą listę ścieżek URL"
-    whitelistPathsTooltip: "Podczas blokowania strony (np. youtube.com) włącz opcję, aby zezwolić na dostęp do określonych ścieżek URL (np. youtube.com/watch?v=12345678)."
     badgeDisplayFormat: "Format wyświetlania odznaki"
     badgeDisplayFormatTooltip: "Wybierz, jak wyświetlać czas na odznace przeglądarki. Format minut pokazuje \"25m\", format sekund \"25:00\"."
     badgeMinutes: "Minuty"
@@ -132,6 +130,18 @@ form:
   subdomainInfoPre: "Ta akcja dotyczy tylko"
   subdomainInfoMid: "ale nie wszystkich stron"
   subdomainInfoPost: "."
+  wildcard: "Symbol wieloznaczny"
+  pattern: "Wzorzec"
+  patternTooltip: "Część przed pierwszym / to witryna, a część po nim to podstrona. Bez / wzorzec obejmuje wszystkie podstrony witryny."
+  patternHelp: "Użyj * zamiast dowolnego tekstu, aby objąć wiele stron naraz."
+  patternExamples: "Przykłady"
+  exampleEnd: "Wszystkie YouTube Shorts"
+  exampleStart: "Reddit i wszystkie jego subdomeny"
+  exampleMiddle: "Transmisje na żywo z dowolnego konta TikTok"
+  exampleBothSides: "Każda witryna z „game” w nazwie"
+  exampleSinglePage: "Tylko strona główna YouTube"
+  invalidPattern: "Wpisz witrynę zawierającą * albo adres konkretnej strony."
+  wildcardPausedHint: "Symbole wieloznaczne są częścią Plus. Ten wzorzec jest wstrzymany, dopóki nie przejdziesz na Plus."
   variableSchedule: "Zmienny harmonogram"
   variableScheduleTooltip: "Dostosuj harmonogram dla określonych dni tygodnia."
   timeAllowedPerDay: "Dozwolony czas dziennie"
@@ -164,6 +174,7 @@ form:
   urlPathsWhitelistTooltip1: "Zapobiega blokowaniu określonych ścieżek URL."
   urlPathsWhitelistTooltip2: "Na przykład zablokuj youtube.com, ale zezwól na youtube.com/watch?v=12345678."
   pathPlaceholder: "Wprowadź ścieżkę URL do zignorowania"
+  exceptionHelp: "Użyj *, aby zezwolić na wiele stron naraz. Na przykład zablokuj youtube.com i dodaj watch*, aby filmy były nadal dostępne."
   saveWebsite: "Zapisz stronę"
   blockWebsite: "Zablokuj stronę"
   budgetName: "Nazwa budżetu"
@@ -172,6 +183,7 @@ form:
   addWebsiteButton: "Dodaj stronę"
 
 blockedWebsitesTable:
+  alwaysAllowed: "Zawsze dozwolone:"
   website: "Strona"
   allowedPerDay: "Dozwolone dziennie"
   timeLeftToday: "Pozostały czas dziś"
@@ -279,6 +291,7 @@ gmPlus:
   benefit2: "Synchronizacja między urządzeniami i przeglądarkami"
   benefit3: "Dostęp do wszystkich obecnych i przyszłych funkcji Plus"
   benefit4: "Wsparcie rozwoju open source"
+  benefitWildcards: "Blokuj konkretne strony za pomocą symboli wieloznacznych w Time Snatch"
   includedHeader: "3 rozszerzenia + 1 aplikacja w zestawie"
   choosePlan: "Wybierz swój plan"
   planMonthly: "Miesięczny"

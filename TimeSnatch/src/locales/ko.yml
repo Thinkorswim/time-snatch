@@ -17,6 +17,7 @@ common:
   dayOff: "휴무일"
   inspiration: "영감"
   goBack: "뒤로 가기"
+  paused: "일시중지됨"
 
 days:
   full:
@@ -93,9 +94,6 @@ options:
 
   settings:
     title: "설정"
-    advancedSettings: "고급 설정"
-    whitelistPaths: "URL 경로 화이트리스트 사용"
-    whitelistPathsTooltip: "사이트(예: youtube.com)를 차단할 때 특정 URL 경로(예: youtube.com/watch?v=12345678)에 대한 접근을 허용하는 옵션을 켜세요."
     badgeDisplayFormat: "배지 표시 형식"
     badgeDisplayFormatTooltip: "브라우저 배지에 시간을 표시하는 방법을 선택합니다. 분 형식은 \"25m\", 초 형식은 \"25:00\"으로 표시됩니다."
     badgeMinutes: "분"
@@ -132,6 +130,18 @@ form:
   subdomainInfoPre: "이 작업은 다음에만 적용됩니다:"
   subdomainInfoMid: "그러나 모든"
   subdomainInfoPost: "사이트에는 적용되지 않습니다."
+  wildcard: "와일드카드"
+  pattern: "패턴"
+  patternTooltip: "첫 번째 / 앞부분은 사이트, 뒷부분은 페이지입니다. /가 없으면 사이트의 모든 페이지가 포함됩니다."
+  patternHelp: "*는 모든 텍스트를 대신하며, 여러 페이지를 한 번에 지정할 수 있습니다."
+  patternExamples: "예시"
+  exampleEnd: "모든 YouTube Shorts"
+  exampleStart: "Reddit 및 모든 하위 도메인"
+  exampleMiddle: "모든 TikTok 계정의 라이브 방송"
+  exampleBothSides: "이름에 ‘game’이 포함된 모든 사이트"
+  exampleSinglePage: "YouTube 홈페이지만"
+  invalidPattern: "*가 포함된 사이트 또는 특정 페이지의 주소를 입력하세요."
+  wildcardPausedHint: "와일드카드는 Plus 기능입니다. 업그레이드할 때까지 일시중지됩니다."
   variableSchedule: "요일별 일정"
   variableScheduleTooltip: "특정 요일에 맞춰 일정을 조정합니다."
   timeAllowedPerDay: "하루 허용 시간"
@@ -164,6 +174,7 @@ form:
   urlPathsWhitelistTooltip1: "특정 URL 경로가 차단되지 않도록 합니다."
   urlPathsWhitelistTooltip2: "예를 들어 youtube.com은 차단하되 youtube.com/watch?v=12345678은 허용합니다."
   pathPlaceholder: "무시할 URL 경로 입력"
+  exceptionHelp: "*를 사용하면 여러 페이지를 한 번에 허용할 수 있습니다. 예를 들어 youtube.com을 차단하고 watch*를 추가하면 동영상은 계속 볼 수 있습니다."
   saveWebsite: "사이트 저장"
   blockWebsite: "사이트 차단"
   budgetName: "예산 이름"
@@ -172,6 +183,7 @@ form:
   addWebsiteButton: "사이트 추가"
 
 blockedWebsitesTable:
+  alwaysAllowed: "항상 허용:"
   website: "사이트"
   allowedPerDay: "하루 허용량"
   timeLeftToday: "오늘 남은 시간"
@@ -279,6 +291,7 @@ gmPlus:
   benefit2: "기기 및 브라우저 간 동기화"
   benefit3: "현재 및 향후 모든 Plus 기능 액세스"
   benefit4: "오픈소스 개발 지원"
+  benefitWildcards: "Time Snatch에서 와일드카드로 특정 페이지 차단"
   includedHeader: "확장 프로그램 3개 + 앱 1개 포함"
   choosePlan: "플랜 선택"
   planMonthly: "월간"

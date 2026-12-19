@@ -17,6 +17,7 @@ common:
   dayOff: "Dia de folga"
   inspiration: "Inspiração"
   goBack: "Voltar"
+  paused: "Pausado"
 
 days:
   full:
@@ -93,9 +94,6 @@ options:
 
   settings:
     title: "Configurações"
-    advancedSettings: "Configurações avançadas"
-    whitelistPaths: "Ativar lista de permissões de caminhos de URL"
-    whitelistPathsTooltip: "Ao bloquear um site (ex. youtube.com) ative a opção para permitir o acesso a caminhos de URL específicos (ex. youtube.com/watch?v=12345678)."
     badgeDisplayFormat: "Formato do badge"
     badgeDisplayFormatTooltip: "Escolha como o tempo aparece no badge do navegador. O formato de minutos mostra \"25m\" enquanto o de segundos mostra \"25:00\"."
     badgeMinutes: "Minutos"
@@ -132,6 +130,18 @@ form:
   subdomainInfoPre: "Esta ação só se aplicará a"
   subdomainInfoMid: "mas não a todos os sites"
   subdomainInfoPost: "."
+  wildcard: "Curinga"
+  pattern: "Padrão"
+  patternTooltip: "A parte antes da primeira / é o site, a parte depois é a página. Sem /, todas as páginas do site são incluídas."
+  patternHelp: "Use * no lugar de qualquer texto para abranger várias páginas de uma vez."
+  patternExamples: "Exemplos"
+  exampleEnd: "Todos os Shorts do YouTube"
+  exampleStart: "Reddit e todos os seus subdomínios"
+  exampleMiddle: "Lives de qualquer conta do TikTok"
+  exampleBothSides: "Qualquer site com “game” no nome"
+  exampleSinglePage: "Somente a página inicial do YouTube"
+  invalidPattern: "Digite um site com um * ou o endereço de uma página específica."
+  wildcardPausedHint: "Os curingas fazem parte do Plus. Este fica pausado até você atualizar."
   variableSchedule: "Horário variável"
   variableScheduleTooltip: "Ajuste o horário para dias específicos da semana."
   timeAllowedPerDay: "Tempo permitido por dia"
@@ -164,6 +174,7 @@ form:
   urlPathsWhitelistTooltip1: "Impede que caminhos de URL específicos sejam bloqueados."
   urlPathsWhitelistTooltip2: "Por exemplo, bloquear youtube.com mas permitir youtube.com/watch?v=12345678."
   pathPlaceholder: "Digite o caminho de URL a ser ignorado"
+  exceptionHelp: "Use * para permitir várias páginas de uma vez. Por exemplo, bloqueie youtube.com e adicione watch* para continuar assistindo aos vídeos."
   saveWebsite: "Salvar site"
   blockWebsite: "Bloquear site"
   budgetName: "Nome do orçamento"
@@ -172,6 +183,7 @@ form:
   addWebsiteButton: "Adicionar site"
 
 blockedWebsitesTable:
+  alwaysAllowed: "Sempre permitido:"
   website: "Site"
   allowedPerDay: "Permitido por dia"
   timeLeftToday: "Tempo restante hoje"
@@ -279,6 +291,7 @@ gmPlus:
   benefit2: "Sincronização entre dispositivos e navegadores"
   benefit3: "Acesso a todos os recursos Plus atuais e futuros"
   benefit4: "Apoio ao desenvolvimento open source"
+  benefitWildcards: "Bloqueie páginas específicas com curingas no Time Snatch"
   includedHeader: "3 extensões + 1 app inclusos"
   choosePlan: "Escolha seu plano"
   planMonthly: "Mensal"
