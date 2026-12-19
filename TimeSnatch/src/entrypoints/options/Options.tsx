@@ -1075,7 +1075,7 @@ function Options() {
             <div className="flex items-center text-muted-foreground font-semibold">
               {ctaDiscordText}
               <div className='flex items-center'>
-                <Button className="ml-3 rounded-lg" onClick={() => { window.open("https://discord.gg/SvTsqKwsgN", "_blank") }}>  <img height="20" width="20" className="mr-2 color-white" src="https://cdn.simpleicons.org/discord/5c4523" /> Discord </Button>
+                <Button className="ml-3 rounded-lg" onClick={() => { window.open("https://discord.gg/SvTsqKwsgN", "_blank", "noopener") }}>  <img height="20" width="20" className="mr-2 color-white" src="/images/discord-dark.svg" /> Discord </Button>
               </div>
             </div>
           </div>

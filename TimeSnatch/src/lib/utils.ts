@@ -236,17 +236,33 @@ export function updateObjectKeyAndData<T>(
   return newObject;
 }
 
-export const encryptPassword = async (plainText: string) => {
+const toHex = (buffer: ArrayBuffer | Uint8Array): string =>
+  Array.from(new Uint8Array(buffer), (b) => b.toString(16).padStart(2, '0')).join('');
+
+// Slow on purpose and salted, so a leaked hash can't simply be looked up.
+const PASSWORD_ITERATIONS = 600_000;
+
+const hashPassword = async (plainText: string, salt: string, iterations: number): Promise<string> => {
   const encoder = new TextEncoder();
-  const data = encoder.encode(plainText);
-  const hashBuffer = await crypto.subtle.digest('SHA-256', data);
-  const hashArray = Array.from(new Uint8Array(hashBuffer));
-  return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+  const key = await crypto.subtle.importKey('raw', encoder.encode(plainText), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits(
+    { name: 'PBKDF2', hash: 'SHA-256', salt: encoder.encode(salt), iterations },
+    key,
+    256
+  );
+  return `pbkdf2:${iterations}:${salt}:${toHex(bits)}`;
 };
 
+export const encryptPassword = (plainText: string): Promise<string> =>
+  hashPassword(plainText, toHex(crypto.getRandomValues(new Uint8Array(16))), PASSWORD_ITERATIONS);
+
 export const compareEncrypted = async (plainText: string, hashedValue: string) => {
-  const possibleHash = await encryptPassword(plainText);
-  return possibleHash === hashedValue;
+  const [scheme, iterations, salt] = hashedValue.split(':');
+  if (scheme === 'pbkdf2') {
+    return (await hashPassword(plainText, salt, Number(iterations))) === hashedValue;
+  }
+  // Set before version 4.1.
+  return toHex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(plainText))) === hashedValue;
 };
 
 export const numberToDay = (day: number) => {

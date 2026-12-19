@@ -131,7 +131,7 @@ export function GMPlus() {
       const links = await getPaymentManagementLinks(user.authToken);
       const url = links?.cancelUrl || links?.portalUrl;
       if (url) {
-        window.open(url, "_blank");
+        window.open(url, "_blank", "noopener");
       } else {
         setError(t("gmPlus.errorNoSubscriptionLink"));
       }

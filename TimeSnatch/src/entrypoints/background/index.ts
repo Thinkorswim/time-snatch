@@ -41,6 +41,10 @@ export default defineBackground(() => {
         .then(seedFreshInstall)
         .catch((err) => console.error('[TimeSnatch] storage init failed:', err));
 
+    // The overlay runs inside websites. It needs nothing from storage, which also holds
+    // the sign-in. Firefox doesn't have this setting.
+    browser.storage.local.setAccessLevel?.({ accessLevel: 'TRUSTED_CONTEXTS' })?.catch(() => {});
+
     browser.runtime.onInstalled.addListener(async (object) => {
         if (object.reason === 'install') {
             browser.runtime.openOptionsPage();
@@ -113,6 +117,7 @@ export default defineBackground(() => {
     browser.runtime.onMessage.addListener((message: WaitFinishedMessage, sender, sendResponse) => {
         const tab = sender.tab;
         if (message?.type !== WAIT_FINISHED || tab?.id === undefined) return;
+        if (!sender.url?.startsWith(browser.runtime.getURL('/wait.html'))) return;
         readStoredData().then((data) => {
             const page = findRules({ ...tab, url: message.url }, data);
             visits.start(tab.id!, page ? ruleIds(page) : []);
@@ -558,7 +563,7 @@ export default defineBackground(() => {
     const redirectToUrl = async (rule: BlockRule, tab: chrome.tabs.Tab, countedAs: string, redirectReason: string, { settings, user }: StoredData) => {
         const url = rule.redirectUrl;
         let target = url;
-        if (url !== "" && !url.includes("https://") && !url.includes("http://")) {
+        if (url !== "" && !/^https?:\/\//i.test(url)) {
             target = 'https://' + url;
         }
         // A wide pattern can cover its own redirect, which would redirect forever.

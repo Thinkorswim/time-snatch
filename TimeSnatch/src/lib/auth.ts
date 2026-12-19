@@ -87,7 +87,7 @@ export const triggerSyncForProUser = (authToken: string, hasExtensionsPlus: bool
 
 export const forgotPasswordRequest = (email: string): Promise<{ message: string }> =>
   apiRequest(
-    "/api/auth/forget-password",
+    "/api/auth/request-password-reset",
     { body: { email, redirectTo: BASE_URL } },
     "Failed to send password reset email"
   );
@@ -191,10 +191,7 @@ export const signInWithGoogle = async (): Promise<AuthResponse> => {
       throw new Error("No secureToken parameter found in auth URL");
     }
 
-    const isReturnUrl = (url?: string) =>
-      !!url &&
-      (url.startsWith("https://api.groundedmomentum.com") ||
-        url.startsWith(BASE_URL));
+    const isReturnUrl = (url?: string) => !!url && url.startsWith(`${BASE_URL}/`);
 
     // Desktop Firefox/Chrome get a centered popup window. Firefox for Android
     // has no `windows` API, so fall back to opening the auth flow in a tab.
