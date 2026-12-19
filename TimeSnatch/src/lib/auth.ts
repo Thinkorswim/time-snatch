@@ -33,6 +33,12 @@ interface ApiRequestOptions {
   credentials?: RequestCredentials;
 }
 
+class ApiError extends Error {
+  constructor(message: string, public status: number) {
+    super(message);
+  }
+}
+
 const apiRequest = async <T>(
   endpoint: string,
   options: ApiRequestOptions = {},
@@ -55,8 +61,9 @@ const apiRequest = async <T>(
   });
 
   if (!response.ok) {
-    const errorData = await response.json();
-    throw new Error(errorData.message || errorMessage);
+    // Gateway errors can come back as HTML, so don't rely on a JSON body.
+    const errorData = await response.json().catch(() => null);
+    throw new ApiError(errorData?.message || errorMessage, response.status);
   }
 
   return await response.json();
@@ -92,6 +99,8 @@ export const resendVerificationEmailRequest = (email: string): Promise<{ message
     "Failed to send verification email"
   );
 
+// Resolves to null only when the server rejects the token. Anything else (offline,
+// server error) throws, so callers don't mistake it for a signed-out user.
 export const getUserData = async (authToken: string): Promise<UserData | null> => {
   try {
     return await apiRequest<UserData>(
@@ -99,24 +108,22 @@ export const getUserData = async (authToken: string): Promise<UserData | null> =
       { method: "GET", authToken },
       "Failed to fetch user data"
     );
-  } catch (err: any) {
-    if (err.message === "Failed to fetch user data") {
-      return null;
-    }
-    console.error("Error fetching user data:", err);
-    return null;
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 401) return null;
+    throw err;
   }
 };
 
 export const loadUserFromStorage = async (): Promise<User | null> => {
+  const { user: savedUser } = (await browser.storage.local.get("user")) as {
+    user?: Parameters<typeof User.fromJSON>[0];
+  };
+
+  if (!savedUser) {
+    return null;
+  }
+
   try {
-    const result = await browser.storage.local.get(["user"]);
-    const savedUser = result.user;
-
-    if (!savedUser) {
-      return null;
-    }
-
     // Without the API host permission the refresh below is blocked by the
     // browser, which is indistinguishable from a rejected token. Keep the
     // stored session so a revoked permission doesn't silently sign the user
@@ -127,24 +134,25 @@ export const loadUserFromStorage = async (): Promise<User | null> => {
 
     const freshUserData = await getUserData(savedUser.authToken);
 
-    if (freshUserData && freshUserData.data) {
-      const updatedUserData = {
-        email: freshUserData.data.email,
-        emailVerified: freshUserData.data.emailVerified || false,
-        authToken: savedUser.authToken,
-        extensionsPlus: freshUserData.data.extensionsPlus || false,
-      };
-      const updatedUser = User.fromJSON(updatedUserData);
-      saveUserToStorage(updatedUser);
-      return updatedUser;
-    } else {
+    if (!freshUserData) {
       clearUserFromStorage();
       return null;
     }
+
+    const updatedUserData = {
+      email: freshUserData.data.email,
+      emailVerified: freshUserData.data.emailVerified || false,
+      authToken: savedUser.authToken,
+      extensionsPlus: freshUserData.data.extensionsPlus || false,
+      planType: freshUserData.data.planType ?? null,
+    };
+    const updatedUser = User.fromJSON(updatedUserData);
+    saveUserToStorage(updatedUser);
+    return updatedUser;
   } catch (err) {
+    // The check itself failed, which says nothing about the session. Stay signed in.
     console.error("Error loading user data:", err);
-    clearUserFromStorage();
-    return null;
+    return User.fromJSON(savedUser);
   }
 };
 
