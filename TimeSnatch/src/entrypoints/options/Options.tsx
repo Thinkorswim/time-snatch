@@ -35,6 +35,7 @@ import {
 import { requestApiPermission } from "@/lib/permissions";
 import { totalForTarget, todayDateStr } from "@/lib/counters";
 import { User } from "@/models/User.ts";
+import { BadgeDisplayFormat, DEFAULT_BADGE_DISPLAY_FORMAT } from "@/models/BadgeDisplayFormat";
 import {
   Card,
   CardContent,
@@ -56,6 +57,11 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/
 import { Switch } from '@/components/ui/switch';
 import { GMPlus } from './GMPlus';
 import { t, useLocale, useEnsureLocaleLoaded, weekdaysShort, SUPPORTED_LOCALES, setActiveLocale, getActiveLocale, type LocaleCode } from '@/lib/i18n';
+
+const BADGE_FORMAT_OPTIONS = [
+  { format: BadgeDisplayFormat.Minutes, example: "25m", labelKey: "options.settings.badgeMinutes" },
+  { format: BadgeDisplayFormat.Seconds, example: "25:00", labelKey: "options.settings.badgeSeconds" },
+] as const;
 
 function Options() {
   useLocale();
@@ -93,6 +99,7 @@ function Options() {
   const [quoteToDelete, setQuoteToDelete] = useState<QuoteRecord | null>(null);
 
   const [whiteListPathsEnabled, setWhiteListPathsEnabled] = useState(false);
+  const [badgeDisplayFormat, setBadgeDisplayFormat] = useState<BadgeDisplayFormat>(DEFAULT_BADGE_DISPLAY_FORMAT);
   const [syncStatus, setSyncStatus] = useState<SyncStatus>(getSyncStatus());
   const [user, setUser] = useState<User>(new User());
 
@@ -142,6 +149,7 @@ function Options() {
         if (newSettings) {
           setRequirePassword(!!newSettings.password);
           setWhiteListPathsEnabled(newSettings.whiteListPathsEnabled || false);
+          setBadgeDisplayFormat(newSettings.badgeDisplayFormat ?? DEFAULT_BADGE_DISPLAY_FORMAT);
         }
       }
     };
@@ -178,13 +186,14 @@ function Options() {
 
   // Initial load.
   useEffect(() => {
-    browser.storage.local.get(['blockedWebsites', 'groupBudgets', 'counters', 'settings', 'quotes']).then((data) => {
+    browser.storage.local.get(['blockedWebsites', 'groupBudgets', 'counters', 'settings', 'quotes']).then((data: Record<string, any>) => {
       if (Array.isArray(data.blockedWebsites)) setBlockedWebsites(data.blockedWebsites);
       if (Array.isArray(data.groupBudgets)) setGroupBudgets(data.groupBudgets);
       if (Array.isArray(data.counters)) setCounters(data.counters);
       if (Array.isArray(data.quotes)) setQuotes(data.quotes);
       if (data.settings) {
         if (data.settings.whiteListPathsEnabled !== undefined) setWhiteListPathsEnabled(data.settings.whiteListPathsEnabled);
+        if (data.settings.badgeDisplayFormat) setBadgeDisplayFormat(data.settings.badgeDisplayFormat);
         if (data.settings.password) setRequirePassword(true);
       }
     });
@@ -344,6 +353,18 @@ function Options() {
       setBlockedWebsites(updated);
       syncBlockedWebsitesBg();
     }
+  };
+
+  const handleBadgeDisplayFormatChange = async (format: BadgeDisplayFormat) => {
+    setBadgeDisplayFormat(format);
+    const result = (await browser.storage.local.get('settings')) as { settings?: Record<string, any> };
+    const settings = {
+      ...(result.settings ?? {}),
+      badgeDisplayFormat: format,
+      badgeDisplayFormatUpdatedAt: new Date().toISOString(),
+    };
+    await browser.storage.local.set({ settings });
+    syncSettingsBg();
   };
 
   // ─── Password gate ─────────────────────────────────────────────────────
@@ -765,6 +786,51 @@ function Options() {
                       requirePassword={requirePassword}
                       setRequirePassword={setRequirePassword}
                     />
+                  </div>
+
+                  <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3" role="radiogroup" aria-labelledby="badgeDisplayFormatLabel">
+                    <div className="flex items-center">
+                      <Label id="badgeDisplayFormatLabel" className='text-base'>{t('options.settings.badgeDisplayFormat')}</Label>
+                      <TooltipProvider>
+                        <Tooltip delayDuration={0}>
+                          <TooltipTrigger asChild>
+                            <button className="flex items-center justify-center ml-2 rounded-full">
+                              <Info className="w-4 h-4 text-chart-5" />
+                            </button>
+                          </TooltipTrigger>
+                          <TooltipContent className="bg-primary text-foreground p-2 rounded">
+                            {t('options.settings.badgeDisplayFormatTooltip')}
+                          </TooltipContent>
+                        </Tooltip>
+                      </TooltipProvider>
+                    </div>
+                    <div className="grid grid-cols-2 gap-3">
+                      {BADGE_FORMAT_OPTIONS.map(({ format, example, labelKey }) => (
+                        <label
+                          key={format}
+                          className={`flex flex-col items-center px-4 py-3 border-2 rounded-lg cursor-pointer transition-all ${
+                            badgeDisplayFormat === format
+                              ? 'border-chart-3 bg-background'
+                              : 'border-input hover:border-chart-3/50'
+                          }`}
+                        >
+                          <span className="mb-2 bg-primary text-primary-foreground text-xs font-bold px-2 py-1 rounded min-w-[32px] text-center">
+                            {example}
+                          </span>
+                          <span className="flex items-center text-sm font-medium">
+                            <input
+                              type="radio"
+                              name="badgeDisplayFormat"
+                              className="mr-2 accent-chart-3"
+                              value={format}
+                              checked={badgeDisplayFormat === format}
+                              onChange={() => handleBadgeDisplayFormatChange(format)}
+                            />
+                            {t(labelKey)}
+                          </span>
+                        </label>
+                      ))}
+                    </div>
                   </div>
                 </div>
 

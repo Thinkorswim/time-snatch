@@ -121,7 +121,7 @@ export function PasswordProtection({
 
   return (
     <>
-      <div className="flex items-center justify-between max-w-[300px]">
+      <div className="flex items-center gap-6">
         <div className="flex items-center">
           <Label className='text-base' htmlFor="requirePassword">{t('password.label')}</Label>
           <TooltipProvider>

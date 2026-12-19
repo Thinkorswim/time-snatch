@@ -96,6 +96,10 @@ options:
     advancedSettings: "Расширенные настройки"
     whitelistPaths: "Включить белый список путей URL"
     whitelistPathsTooltip: "При блокировке сайта (напр. youtube.com) включите параметр, чтобы разрешить доступ к определённым путям URL (напр. youtube.com/watch?v=12345678)."
+    badgeDisplayFormat: "Формат значка"
+    badgeDisplayFormatTooltip: "Выберите, как отображается время на значке браузера. Формат минут показывает \"25m\", формат секунд — \"25:00\"."
+    badgeMinutes: "Минуты"
+    badgeSeconds: "Секунды"
 
   language: "Язык"
   languageAuto: "Авто (язык браузера)"

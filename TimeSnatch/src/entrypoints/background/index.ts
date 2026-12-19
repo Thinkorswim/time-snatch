@@ -9,6 +9,7 @@ import {
 import { incrementCounter, totalForTarget, todayDateStr } from "@/lib/counters";
 import { runLocalMigration, seedFreshInstall } from "@/lib/migrate";
 import { createBlockNavigation } from "@/lib/blockNavigation";
+import type { BadgeDisplayFormat } from "@/models/BadgeDisplayFormat";
 
 const COUNTER_FLUSH_INTERVAL = 30 * 1000;
 
@@ -130,15 +131,17 @@ export default defineBackground(() => {
 
     // Resolves to true when the tab's page is blocked.
     const blockIfNeeded = async (tab: chrome.tabs.Tab): Promise<boolean> => {
-        const data = (await browser.storage.local.get(['blockedWebsites', 'groupBudgets', 'counters'])) as {
+        const data = (await browser.storage.local.get(['blockedWebsites', 'groupBudgets', 'counters', 'settings'])) as {
             blockedWebsites?: BlockedWebsiteRecord[];
             groupBudgets?: GroupBudgetRecord[];
             counters?: CounterRecord[];
+            settings?: { badgeDisplayFormat?: BadgeDisplayFormat };
         };
 
         const blockedWebsites = (data.blockedWebsites ?? []).filter((w) => !w.deletedAt);
         const groupBudgets = (data.groupBudgets ?? []).filter((g) => !g.deletedAt);
         const counters = data.counters ?? [];
+        const badgeFormat = data.settings?.badgeDisplayFormat;
 
         if (blockedWebsites.length === 0 && groupBudgets.length === 0) return false;
 
@@ -205,7 +208,7 @@ export default defineBackground(() => {
             }
 
             const badgeTime = getMostRestrictiveBadgeTime(currentBlockedWebsite, relevantGroupBudgets, dayOfTheWeek, counters, today);
-            setBadge(badgeTime === -1 ? "" : timeDisplayFormatBadge(badgeTime));
+            setBadge(badgeTime === -1 ? "" : timeDisplayFormatBadge(badgeTime, badgeFormat));
         } else if (isUrlInGroupBudgets) {
             for (const groupBudget of relevantGroupBudgets) {
                 const groupAllowed = groupBudget.timeAllowed[String(dayOfTheWeek)];
@@ -225,7 +228,7 @@ export default defineBackground(() => {
             }
 
             const badgeTime = getMostRestrictiveBadgeTime(null, relevantGroupBudgets, dayOfTheWeek, counters, today);
-            setBadge(badgeTime === -1 ? "" : timeDisplayFormatBadge(badgeTime));
+            setBadge(badgeTime === -1 ? "" : timeDisplayFormatBadge(badgeTime, badgeFormat));
         }
 
         return false;
@@ -285,8 +288,9 @@ export default defineBackground(() => {
         maybeFlushCounters();
 
         // Re-read totals for the limit check and badge display.
-        const { counters = [] } = (await browser.storage.local.get('counters')) as {
+        const { counters = [], settings } = (await browser.storage.local.get(['counters', 'settings'])) as {
             counters?: CounterRecord[];
+            settings?: { badgeDisplayFormat?: BadgeDisplayFormat };
         };
 
         if (blockedWebsite) {
@@ -313,7 +317,7 @@ export default defineBackground(() => {
         }
 
         const badgeTime = getMostRestrictiveBadgeTime(blockedWebsite, groupBudgets, dayOfTheWeek, counters, today);
-        setBadge(badgeTime === -1 ? "" : timeDisplayFormatBadge(badgeTime));
+        setBadge(badgeTime === -1 ? "" : timeDisplayFormatBadge(badgeTime, settings?.badgeDisplayFormat));
     };
 
     const checkScheduledBlock = (

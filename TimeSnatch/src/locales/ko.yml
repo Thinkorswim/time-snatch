@@ -96,6 +96,10 @@ options:
     advancedSettings: "고급 설정"
     whitelistPaths: "URL 경로 화이트리스트 사용"
     whitelistPathsTooltip: "사이트(예: youtube.com)를 차단할 때 특정 URL 경로(예: youtube.com/watch?v=12345678)에 대한 접근을 허용하는 옵션을 켜세요."
+    badgeDisplayFormat: "배지 표시 형식"
+    badgeDisplayFormatTooltip: "브라우저 배지에 시간을 표시하는 방법을 선택합니다. 분 형식은 \"25m\", 초 형식은 \"25:00\"으로 표시됩니다."
+    badgeMinutes: "분"
+    badgeSeconds: "초"
 
   language: "언어"
   languageAuto: "자동(브라우저 기본값)"

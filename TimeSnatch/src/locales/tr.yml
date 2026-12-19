@@ -96,6 +96,10 @@ options:
     advancedSettings: "Gelişmiş ayarlar"
     whitelistPaths: "URL yolları beyaz listesini etkinleştir"
     whitelistPathsTooltip: "Bir siteyi (ör. youtube.com) engellerken, belirli URL yollarına (ör. youtube.com/watch?v=12345678) erişime izin verme seçeneğini etkinleştir."
+    badgeDisplayFormat: "Rozet görüntü biçimi"
+    badgeDisplayFormatTooltip: "Tarayıcı rozetinde zamanın nasıl gösterileceğini seçin. Dakika biçimi \"25m\", saniye biçimi ise \"25:00\" gösterir."
+    badgeMinutes: "Dakika"
+    badgeSeconds: "Saniye"
 
   language: "Dil"
   languageAuto: "Otomatik (tarayıcı varsayılanı)"

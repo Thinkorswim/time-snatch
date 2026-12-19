@@ -96,6 +96,10 @@ options:
     advancedSettings: "Configurações avançadas"
     whitelistPaths: "Ativar lista de permissões de caminhos de URL"
     whitelistPathsTooltip: "Ao bloquear um site (ex. youtube.com) ative a opção para permitir o acesso a caminhos de URL específicos (ex. youtube.com/watch?v=12345678)."
+    badgeDisplayFormat: "Formato do badge"
+    badgeDisplayFormatTooltip: "Escolha como o tempo aparece no badge do navegador. O formato de minutos mostra \"25m\" enquanto o de segundos mostra \"25:00\"."
+    badgeMinutes: "Minutos"
+    badgeSeconds: "Segundos"
 
   language: "Idioma"
   languageAuto: "Automático (padrão do navegador)"

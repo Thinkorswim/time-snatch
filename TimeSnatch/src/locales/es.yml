@@ -96,6 +96,10 @@ options:
     advancedSettings: "Ajustes avanzados"
     whitelistPaths: "Activar lista blanca de rutas de URL"
     whitelistPathsTooltip: "Al bloquear un sitio (p. ej. youtube.com) activa la opción para permitir el acceso a rutas de URL específicas (p. ej. youtube.com/watch?v=12345678)."
+    badgeDisplayFormat: "Formato de la insignia"
+    badgeDisplayFormatTooltip: "Elige cómo se muestra el tiempo en la insignia del navegador. El formato de minutos muestra \"25m\" mientras que el de segundos muestra \"25:00\"."
+    badgeMinutes: "Minutos"
+    badgeSeconds: "Segundos"
 
   language: "Idioma"
   languageAuto: "Automático (predeterminado del navegador)"

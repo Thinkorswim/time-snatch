@@ -100,6 +100,10 @@ options:
     advancedSettings: "Advanced Settings"
     whitelistPaths: "Enable Whitelisting of URL Paths"
     whitelistPathsTooltip: "When blocking a website (e.g. youtube.com) enable the option to allow access to specific URL paths(e.g. youtube.com/watch?v=12345678)."
+    badgeDisplayFormat: "Badge Display Format"
+    badgeDisplayFormatTooltip: 'Choose how time is displayed in the browser badge. Minutes format shows "25m" while seconds format shows "25:00".'
+    badgeMinutes: "Minutes"
+    badgeSeconds: "Seconds"
 
   language: "Language"
   languageAuto: "Auto (browser default)"

@@ -96,6 +96,10 @@ options:
     advancedSettings: "Ustawienia zaawansowane"
     whitelistPaths: "Włącz białą listę ścieżek URL"
     whitelistPathsTooltip: "Podczas blokowania strony (np. youtube.com) włącz opcję, aby zezwolić na dostęp do określonych ścieżek URL (np. youtube.com/watch?v=12345678)."
+    badgeDisplayFormat: "Format wyświetlania odznaki"
+    badgeDisplayFormatTooltip: "Wybierz, jak wyświetlać czas na odznace przeglądarki. Format minut pokazuje \"25m\", format sekund \"25:00\"."
+    badgeMinutes: "Minuty"
+    badgeSeconds: "Sekundy"
 
   language: "Język"
   languageAuto: "Automatycznie (domyślny przeglądarki)"

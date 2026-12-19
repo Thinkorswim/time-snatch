@@ -341,7 +341,7 @@ export const syncQuotes = async (authToken: string): Promise<void> => {
 
 // Settings
 
-const SETTING_FIELDS = ["password", "whiteListPathsEnabled"] as const;
+const SETTING_FIELDS = ["password", "whiteListPathsEnabled", "badgeDisplayFormat"] as const;
 
 export const syncSettings = async (authToken: string): Promise<void> => {
   const { settings: localRaw } = (await browser.storage.local.get("settings")) as {
@@ -392,7 +392,17 @@ export const syncSettings = async (authToken: string): Promise<void> => {
   }
 
   if (Object.keys(localUpdates).length > 0) {
-    const merged = { ...local, ...localUpdates };
+    const { settings: freshRaw } = (await browser.storage.local.get("settings")) as {
+      settings?: Record<string, any>;
+    };
+    const merged: Record<string, any> = { ...(freshRaw ?? {}) };
+    for (const field of SETTING_FIELDS) {
+      const tsField = `${field}UpdatedAt`;
+      // Keep a value the user changed while the requests were in flight.
+      if (!(field in localUpdates) || merged[tsField] !== local[tsField]) continue;
+      merged[field] = localUpdates[field];
+      merged[tsField] = localUpdates[tsField];
+    }
     await browser.storage.local.set({ settings: merged });
   }
 };
@@ -566,8 +576,10 @@ export const syncIfNeeded = async (): Promise<boolean> => {
   if (now - last < PULL_THROTTLE) return false;
 
   try {
+    await syncSettings(token);
     await syncBlockedWebsites(token);
     await syncGroupBudgets(token);
+    await syncQuotes(token);
     await syncCounters(token);
     await browser.storage.local.set({ lastPullTime: now });
     return true;

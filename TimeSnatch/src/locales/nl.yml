@@ -96,6 +96,10 @@ options:
     advancedSettings: "Geavanceerde instellingen"
     whitelistPaths: "Witte lijst voor URL-paden inschakelen"
     whitelistPathsTooltip: "Schakel bij het blokkeren van een site (bijv. youtube.com) de optie in om toegang tot specifieke URL-paden toe te staan (bijv. youtube.com/watch?v=12345678)."
+    badgeDisplayFormat: "Badge-weergaveformaat"
+    badgeDisplayFormatTooltip: "Kies hoe de tijd wordt weergegeven in de browserbadge. Minutenformaat toont \"25m\", secondenformaat toont \"25:00\"."
+    badgeMinutes: "Minuten"
+    badgeSeconds: "Seconden"
 
   language: "Taal"
   languageAuto: "Automatisch (browserstandaard)"

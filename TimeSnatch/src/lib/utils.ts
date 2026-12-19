@@ -1,4 +1,5 @@
 import { clsx, type ClassValue } from "clsx"
+import { BadgeDisplayFormat, DEFAULT_BADGE_DISPLAY_FORMAT } from "@/models/BadgeDisplayFormat"
 import { twMerge } from "tailwind-merge"
 import { dayNameFull, t } from "@/lib/i18n"
 
@@ -160,13 +161,17 @@ export function convertMinutesToMinutesHours(minutes: number): { hours: number; 
   return { hours, minutes: remainingMinutes };
 }
 
-export const timeDisplayFormatBadge = (time: number) => {
+export const timeDisplayFormatBadge = (time: number, format: BadgeDisplayFormat = DEFAULT_BADGE_DISPLAY_FORMAT) => {
   const { hours, minutes, seconds } = convertSecondsToHoursMinutesSeconds(time)
   let timeString = ""
 
   if (hours > 0) {
+    // Seconds don't fit on the badge next to hours, so both formats show h:mm.
     timeString += `${hours}:` + `${minutes}`.padStart(2, '0')
+  } else if (format === BadgeDisplayFormat.Minutes && minutes > 0) {
+    timeString += `${minutes}m`
   } else {
+    // The last minute always counts down in seconds.
     timeString += `${minutes}` + ":" + `${seconds}`.padStart(2, '0')
   }
 

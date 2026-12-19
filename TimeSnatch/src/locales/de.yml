@@ -96,6 +96,10 @@ options:
     advancedSettings: "Erweiterte Einstellungen"
     whitelistPaths: "Whitelist für URL-Pfade aktivieren"
     whitelistPathsTooltip: "Aktiviere beim Blockieren einer Website (z. B. youtube.com) die Option, um den Zugriff auf bestimmte URL-Pfade zu erlauben (z. B. youtube.com/watch?v=12345678)."
+    badgeDisplayFormat: "Badge-Anzeigeformat"
+    badgeDisplayFormatTooltip: "Wähle, wie die Zeit im Browser-Badge angezeigt wird. Das Minutenformat zeigt \"25m\", das Sekundenformat zeigt \"25:00\"."
+    badgeMinutes: "Minuten"
+    badgeSeconds: "Sekunden"
 
   language: "Sprache"
   languageAuto: "Automatisch (Browser-Standard)"
