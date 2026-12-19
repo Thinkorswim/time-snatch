@@ -3,6 +3,8 @@
   "compilerOptions": {
     "allowImportingTsExtensions": true,
     "jsx": "react-jsx",
+    "noUncheckedIndexedAccess": false,
+    "verbatimModuleSyntax": false,
     "baseUrl": "./src"
   }
 }
