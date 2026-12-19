@@ -35,6 +35,8 @@ import {
 import { requestApiPermission } from "@/lib/permissions";
 import { totalForTarget, todayDateStr } from "@/lib/counters";
 import { User } from "@/models/User.ts";
+import { Switch } from "@/components/ui/switch";
+import { PlusBadge } from "@/components/custom/PlusBadge";
 import { BadgeDisplayFormat, DEFAULT_BADGE_DISPLAY_FORMAT } from "@/models/BadgeDisplayFormat";
 import {
   Card,
@@ -101,6 +103,7 @@ function Options() {
   const [quoteToDelete, setQuoteToDelete] = useState<QuoteRecord | null>(null);
 
   const [badgeDisplayFormat, setBadgeDisplayFormat] = useState<BadgeDisplayFormat>(DEFAULT_BADGE_DISPLAY_FORMAT);
+  const [countUnfocusedWindows, setCountUnfocusedWindows] = useState(false);
   const [syncStatus, setSyncStatus] = useState<SyncStatus>(getSyncStatus());
   const [user, setUser] = useState<User>(new User());
 
@@ -150,6 +153,7 @@ function Options() {
         if (newSettings) {
           setRequirePassword(!!newSettings.password);
           setBadgeDisplayFormat(newSettings.badgeDisplayFormat ?? DEFAULT_BADGE_DISPLAY_FORMAT);
+          setCountUnfocusedWindows(newSettings.countUnfocusedWindows === true);
         }
       }
     };
@@ -196,6 +200,7 @@ function Options() {
       if (data.settings) {
         if (data.settings.badgeDisplayFormat) setBadgeDisplayFormat(data.settings.badgeDisplayFormat);
         if (data.settings.password) setRequirePassword(true);
+        setCountUnfocusedWindows(data.settings.countUnfocusedWindows === true);
       }
     });
   }, []);
@@ -350,6 +355,25 @@ function Options() {
     };
     await browser.storage.local.set({ settings });
     syncSettingsBg();
+  };
+
+  // Stays on this device, because it depends on how many screens it has.
+  const saveCountUnfocusedWindows = async (enabled: boolean) => {
+    setCountUnfocusedWindows(enabled);
+    const { settings } = (await browser.storage.local.get('settings')) as { settings?: Record<string, any> };
+    await browser.storage.local.set({ settings: { ...(settings ?? {}), countUnfocusedWindows: enabled } });
+  };
+
+  const handleCountUnfocusedWindowsChange = (enabled: boolean) => {
+    if (!user.extensionsPlus) {
+      openPlusTab();
+    } else if (!enabled && requirePassword) {
+      // Turning it off loosens the limits, like editing a website does.
+      setPasswordAction({ function: saveCountUnfocusedWindows, params: [false] });
+      setIsPasswordEntryDialogOpen(true);
+    } else {
+      saveCountUnfocusedWindows(enabled);
+    }
   };
 
   // ─── Password gate ─────────────────────────────────────────────────────
@@ -823,6 +847,34 @@ function Options() {
                       ))}
                     </div>
                   </div>
+
+                  {/* Firefox for Android has no windows. */}
+                  {browser.windows && (
+                    <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+                      <div className="flex items-center">
+                        <Label htmlFor="countUnfocusedWindows" className='text-base'>{t('options.settings.countUnfocusedWindows')}</Label>
+                        <PlusBadge />
+                        <TooltipProvider>
+                          <Tooltip delayDuration={0}>
+                            <TooltipTrigger asChild>
+                              <button className="flex items-center justify-center ml-2 rounded-full">
+                                <Info className="w-4 h-4 text-chart-5" />
+                              </button>
+                            </TooltipTrigger>
+                            <TooltipContent className="bg-primary text-foreground p-2 rounded max-w-[min(20rem,90vw)]">
+                              {t('options.settings.countUnfocusedWindowsTooltip')}
+                            </TooltipContent>
+                          </Tooltip>
+                        </TooltipProvider>
+                      </div>
+                      <Switch
+                        id="countUnfocusedWindows"
+                        className='data-[state=unchecked]:bg-background'
+                        checked={countUnfocusedWindows && user.extensionsPlus}
+                        onCheckedChange={handleCountUnfocusedWindowsChange}
+                      />
+                    </div>
+                  )}
                 </div>
 
                 <div className='mt-4 bg-muted/50 p-5 rounded-xl'>

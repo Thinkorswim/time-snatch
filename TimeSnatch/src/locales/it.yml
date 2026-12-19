@@ -94,6 +94,8 @@ options:
 
   settings:
     title: "Impostazioni"
+    countUnfocusedWindows: "Conta il tempo nelle finestre non attive"
+    countUnfocusedWindowsTooltip: "Il tempo continua a scorrere in ogni finestra aperta, anche mentre ne usi un'altra. Utile con due schermi. Le finestre ridotte a icona non contano."
     badgeDisplayFormat: "Formato del badge"
     badgeDisplayFormatTooltip: "Scegli come viene mostrato il tempo nel badge del browser. Il formato minuti mostra \"25m\" mentre quello secondi mostra \"25:00\"."
     badgeMinutes: "Minuti"

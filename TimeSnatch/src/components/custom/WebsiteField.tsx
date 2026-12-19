@@ -4,6 +4,7 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 import { Info, Sparkles } from "lucide-react";
 import { Button } from '@/components/ui/button';
+import { PlusBadge } from '@/components/custom/PlusBadge';
 import { validateURL, extractHostnameAndDomain, hasSubdomain, extractHighLevelDomain } from '@/lib/utils';
 import { normalizePattern } from '@/lib/patterns';
 import { t, useLocale } from "@/lib/i18n";
@@ -62,10 +63,7 @@ export const WebsiteField: React.FC<WebsiteFieldProps> = ({
                     <TabsTrigger className='data-[state=active]:shadow-none' value="website">{t('form.website')}</TabsTrigger>
                     <TabsTrigger className='data-[state=active]:shadow-none' value="wildcard">
                         {t('form.wildcard')}
-                        <span className="ml-2 px-2 py-0.5 text-xs bg-gradient-to-r from-chart-1 to-chart-3 text-white rounded-full font-semibold flex items-center">
-                            <Sparkles className="w-3 h-3 mr-1" />
-                            {t('popup.plus')}
-                        </span>
+                        <PlusBadge />
                     </TabsTrigger>
                 </TabsList>
             </Tabs>

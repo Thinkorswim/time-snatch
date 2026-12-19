@@ -17,7 +17,8 @@ export default defineConfig({
     if (browser === "chrome" || browser === "edge") {
       return {
         ...localized,
-        permissions: ["storage", "tabs", "windows"],
+        // "idle" tells when the screen is locked. It shows no permission warning.
+        permissions: ["storage", "tabs", "windows", "idle"],
         // The default ("spanning") cannot show extension pages in incognito tabs,
         // so the block screen failed with ERR_BLOCKED_BY_CLIENT there.
         incognito: "split" as const,

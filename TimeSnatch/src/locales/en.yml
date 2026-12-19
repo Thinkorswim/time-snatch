@@ -98,6 +98,8 @@ options:
 
   settings:
     title: "Settings"
+    countUnfocusedWindows: "Count Time in Unfocused Windows"
+    countUnfocusedWindowsTooltip: "Time keeps counting in every open window, even while you use another one. Handy with two screens. Minimized windows don't count."
     badgeDisplayFormat: "Badge Display Format"
     badgeDisplayFormatTooltip: 'Choose how time is displayed in the browser badge. Minutes format shows "25m" while seconds format shows "25:00".'
     badgeMinutes: "Minutes"

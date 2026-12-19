@@ -94,6 +94,8 @@ options:
 
   settings:
     title: "設定"
+    countUnfocusedWindows: "フォーカスされていないウィンドウでも時間を計測"
+    countUnfocusedWindowsTooltip: "別のウィンドウを使用中でも、開いているすべてのウィンドウで時間を計測し続けます。2 画面での利用に便利です。最小化したウィンドウは計測されません。"
     badgeDisplayFormat: "バッジ表示形式"
     badgeDisplayFormatTooltip: "ブラウザバッジでの時間の表示方法を選択します。分形式は「25m」、秒形式は「25:00」と表示されます。"
     badgeMinutes: "分"

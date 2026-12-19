@@ -6,7 +6,7 @@ import {
     type GroupBudgetRecord,
     type CounterRecord,
 } from "@/lib/sync";
-import { incrementCounter, totalForTarget, todayDateStr } from "@/lib/counters";
+import { addSecond, incrementCounter, totalForTarget, todayDateStr } from "@/lib/counters";
 import { runLocalMigration, seedFreshInstall } from "@/lib/migrate";
 import { createBlockNavigation } from "@/lib/blockNavigation";
 import { isAllowedPage, isPattern, matchesWebsite, websiteApplies } from "@/lib/patterns";
@@ -15,6 +15,21 @@ import type { BadgeDisplayFormat } from "@/models/BadgeDisplayFormat";
 const COUNTER_FLUSH_INTERVAL = 30 * 1000;
 
 type BlockRule = BlockedWebsiteRecord | GroupBudgetRecord;
+
+interface StoredData {
+    blockedWebsites?: BlockedWebsiteRecord[];
+    groupBudgets?: GroupBudgetRecord[];
+    counters?: CounterRecord[];
+    settings?: { badgeDisplayFormat?: BadgeDisplayFormat; countUnfocusedWindows?: boolean };
+    user?: { extensionsPlus?: boolean };
+}
+
+// An open page together with the rules that limit it.
+interface LimitedPage {
+    tab: chrome.tabs.Tab;
+    websites: BlockedWebsiteRecord[];
+    groupBudgets: GroupBudgetRecord[];
+}
 
 export default defineBackground(() => {
     // Run the one-shot migration / fresh-install seed before anything else touches storage. Idempotent.
@@ -31,16 +46,54 @@ export default defineBackground(() => {
     });
 
     if (browser.windows) {
-        setInterval(() => {
+        // In Chrome and Edge private windows have their own background. Keeping the two
+        // half a second apart stops them from overwriting each other's counters.
+        const tickOffset = browser.extension.inIncognitoContext ? 500 : 0;
+        const scheduleTick = () => {
+            setTimeout(onTick, 1000 - ((Date.now() - tickOffset) % 1000));
+        };
+        const onTick = () => {
+            scheduleTick();
+            if (countsUnfocusedWindows) {
+                countOpenWindows().catch(() => {});
+                return;
+            }
             browser.windows.getCurrent().then((window) => {
                 if (!window.focused) {
                     pauseTimer();
                 }
-            });
-        }, 1000);
+            }).catch(() => {});
+        };
+        scheduleTick();
     }
 
     let activeBlockTimer: NodeJS.Timeout | null = null;
+
+    // Plus setting: time counts in every window that isn't minimized, instead of
+    // only in the focused one.
+    let countsUnfocusedWindows = false;
+
+    const loadCountsUnfocusedWindows = async () => {
+        if (!browser.windows) return;
+        const { settings, user } = (await browser.storage.local.get(['settings', 'user'])) as StoredData;
+        const enabled = settings?.countUnfocusedWindows === true && user?.extensionsPlus === true;
+        if (enabled === countsUnfocusedWindows) return;
+
+        countsUnfocusedWindows = enabled;
+        stopCurrentBlocking();
+        const tabs = await browser.tabs.query({ active: true });
+        for (const tab of tabs) setBadge(null, tab.id);
+        const [focusedTab] = await browser.tabs.query({ active: true, lastFocusedWindow: true });
+        if (focusedTab?.url) debounceCheckUrlBlockStatus(focusedTab);
+    };
+
+    loadCountsUnfocusedWindows().catch(() => {});
+    browser.storage.onChanged.addListener((changes, area) => {
+        if (area === 'local' && (changes.settings || changes.user)) {
+            loadCountsUnfocusedWindows().catch(() => {});
+        }
+    });
+
     const blockNavigation = createBlockNavigation();
 
     browser.tabs.onUpdated.addListener((tabId, changedInfo, tab) => {
@@ -65,6 +118,7 @@ export default defineBackground(() => {
 
     if (browser.windows) {
         browser.windows.onFocusChanged.addListener((windowId) => {
+            if (countsUnfocusedWindows) return;
             if (windowId === browser.windows.WINDOW_ID_NONE) {
                 pauseTimer();
             } else {
@@ -147,27 +201,13 @@ export default defineBackground(() => {
         if (blocked === false) blockNavigation.onAllowed(tab.id!, tab.url!);
     };
 
-    // Resolves to true when the tab's page is blocked, null when the check is outdated.
-    const blockIfNeeded = async (tab: chrome.tabs.Tab, generation: number): Promise<boolean | null> => {
-        const data = (await browser.storage.local.get(['blockedWebsites', 'groupBudgets', 'counters', 'settings', 'user'])) as {
-            blockedWebsites?: BlockedWebsiteRecord[];
-            groupBudgets?: GroupBudgetRecord[];
-            counters?: CounterRecord[];
-            settings?: { badgeDisplayFormat?: BadgeDisplayFormat };
-            user?: { extensionsPlus?: boolean };
-        };
-        if (generation !== trackingGeneration) return null;
+    const readStoredData = async () =>
+        (await browser.storage.local.get(['blockedWebsites', 'groupBudgets', 'counters', 'settings', 'user'])) as StoredData;
 
-        const counters = data.counters ?? [];
-        const badgeFormat = data.settings?.badgeDisplayFormat;
+    // Returns null when nothing limits the page.
+    const findRules = (tab: chrome.tabs.Tab, data: StoredData): LimitedPage | null => {
         const hasPlus = data.user?.extensionsPlus === true;
-
-        const currentTabUrl = extractHostnameAndDomain(tab.url!);
-        if (!currentTabUrl) return false;
-
-        const today = todayDateStr();
-        // Day-of-week: Monday=0 ... Sunday=6 (matches existing `timeAllowed` keys).
-        const dayOfTheWeek = (new Date().getDay() + 6) % 7;
+        if (!extractHostnameAndDomain(tab.url!)) return null;
 
         // A page can match its plain website and any number of patterns at once.
         const matchingWebsites = (data.blockedWebsites ?? []).filter((w) =>
@@ -176,21 +216,29 @@ export default defineBackground(() => {
         const plainWebsite = matchingWebsites.find((w) => !isPattern(w.website));
 
         // An exception wins over every other rule.
-        if (matchingWebsites.some((w) => isAllowedPage(w.allowedPaths, tab.url!, hasPlus))) return false;
+        if (matchingWebsites.some((w) => isAllowedPage(w.allowedPaths, tab.url!, hasPlus))) return null;
 
         // Incognito guard.
         const websites = matchingWebsites.filter((w) => !(w.blockIncognito === false && tab.incognito));
 
         // A website that is off in incognito is also left out of its group budgets there.
         const skipGroupBudgets = plainWebsite?.blockIncognito === false && tab.incognito;
-        const relevantGroupBudgets = skipGroupBudgets ? [] : (data.groupBudgets ?? []).filter((g) =>
+        const groupBudgets = skipGroupBudgets ? [] : (data.groupBudgets ?? []).filter((g) =>
             !g.deletedAt &&
             Array.isArray(g.websites) &&
             g.websites.some((w) => websiteApplies(w, tab.url!, hasPlus)) &&
             !(g.blockIncognito === false && tab.incognito)
         );
 
-        if (websites.length === 0 && relevantGroupBudgets.length === 0) return false;
+        return websites.length === 0 && groupBudgets.length === 0 ? null : { tab, websites, groupBudgets };
+    };
+
+    // Blocks the page when it is in a scheduled block or out of time.
+    const blockIfOverLimit = ({ tab, websites, groupBudgets }: LimitedPage, counters: CounterRecord[]): boolean => {
+        const currentTabUrl = extractHostnameAndDomain(tab.url!)!;
+        const today = todayDateStr();
+        // Day-of-week: Monday=0 ... Sunday=6 (matches existing `timeAllowed` keys).
+        const dayOfTheWeek = (new Date().getDay() + 6) % 7;
 
         for (const blockedWebsite of websites) {
             // Scheduled blocks override time limits.
@@ -210,7 +258,7 @@ export default defineBackground(() => {
             }
         }
 
-        for (const groupBudget of relevantGroupBudgets) {
+        for (const groupBudget of groupBudgets) {
             const groupAllowed = groupBudget.timeAllowed[String(dayOfTheWeek)];
             if (groupAllowed === -1) continue;
             if (checkScheduledBlock(groupBudget, tab)) {
@@ -223,14 +271,66 @@ export default defineBackground(() => {
             }
         }
 
-        if (activeBlockTimer == null) {
-            activeBlockTimer = setInterval(() => updateTime(websites, relevantGroupBudgets, tab), 1000);
-        }
-
-        const badgeTime = getMostRestrictiveBadgeTime(websites, relevantGroupBudgets, dayOfTheWeek, counters, today);
-        setBadge(badgeTime === -1 ? "" : timeDisplayFormatBadge(badgeTime, badgeFormat));
-
         return false;
+    };
+
+    // Resolves to true when the tab's page is blocked, null when the check is outdated.
+    const blockIfNeeded = async (tab: chrome.tabs.Tab, generation: number): Promise<boolean | null> => {
+        const data = await readStoredData();
+        if (generation !== trackingGeneration) return null;
+
+        const page = findRules(tab, data);
+        if (!page) return false;
+        if (blockIfOverLimit(page, data.counters ?? [])) return true;
+
+        if (activeBlockTimer == null && !countsUnfocusedWindows) {
+            activeBlockTimer = setInterval(() => countSecond([page]), 1000);
+        }
+        showTimeLeft(page, data.counters ?? [], data.settings?.badgeDisplayFormat);
+        return false;
+    };
+
+    // One second of the "unfocused windows" setting. It looks at the open windows
+    // afresh each time, so moving, closing or minimizing one needs no bookkeeping.
+    let isCountingOpenWindows = false;
+
+    const countOpenWindows = async () => {
+        if (isCountingOpenWindows) return;
+        isCountingOpenWindows = true;
+        try {
+            // Nobody is watching a locked screen. Firefox can't tell, so it keeps counting.
+            if (await browser.idle?.queryState(15) === 'locked') return;
+
+            const [tabs, windows, data] = await Promise.all([
+                browser.tabs.query({ active: true }),
+                browser.windows.getAll(),
+                readStoredData(),
+            ]);
+            const minimized = new Set(windows.filter((w) => w.state === 'minimized').map((w) => w.id));
+
+            const pages: LimitedPage[] = [];
+            for (const tab of tabs) {
+                if (!tab.url || minimized.has(tab.windowId)) continue;
+                const page = findRules(tab, data);
+                if (page && blockIfOverLimit(page, data.counters ?? [])) continue;
+                blockNavigation.onAllowed(tab.id!, tab.url);
+                if (page) pages.push(page);
+                else setBadge(null, tab.id);
+            }
+            await countSecond(pages);
+        } finally {
+            isCountingOpenWindows = false;
+        }
+    };
+
+    const showTimeLeft = (page: LimitedPage, counters: CounterRecord[], format?: BadgeDisplayFormat) => {
+        const dayOfTheWeek = (new Date().getDay() + 6) % 7;
+        const badgeTime = getMostRestrictiveBadgeTime(page.websites, page.groupBudgets, dayOfTheWeek, counters, todayDateStr());
+        // With several windows counting, each one shows its own time.
+        setBadge(
+            badgeTime === -1 ? "" : timeDisplayFormatBadge(badgeTime, format),
+            countsUnfocusedWindows ? page.tab.id : undefined
+        );
     };
 
     // Lowest time-remaining across the websites + all group budgets. -1 = no limit.
@@ -260,61 +360,37 @@ export default defineBackground(() => {
         return lowestRemaining === Infinity ? -1 : lowestRemaining;
     };
 
-    const updateTime = async (
-        blockedWebsites: BlockedWebsiteRecord[],
-        groupBudgets: GroupBudgetRecord[],
-        tab: chrome.tabs.Tab
-    ) => {
+    // Adds one second to everything the pages count towards. A website open in two
+    // windows still only uses one second per second.
+    const countSecond = async (pages: LimitedPage[]) => {
+        if (pages.length === 0) return;
         const generation = trackingGeneration;
-        const dayOfTheWeek = (new Date().getDay() + 6) % 7;
-        const today = todayDateStr();
-        const currentUrl = extractHostnameAndDomain(tab.url!)!;
 
         // Statistics count real websites; limits count per website or pattern.
-        const writes = [incrementCounter('restricted_time', currentUrl).catch(() => {})];
-        for (const w of blockedWebsites) {
-            writes.push(incrementCounter('website_time', w.website).catch(() => {}));
-        }
-        for (const g of groupBudgets) {
-            writes.push(incrementCounter('group_time', g.id).catch(() => {}));
-        }
-        await Promise.all(writes);
+        const hostnames = new Set(pages.map((p) => extractHostnameAndDomain(p.tab.url!)!));
+        const websites = new Set(pages.flatMap((p) => p.websites.map((w) => w.website)));
+        const groupIds = new Set(pages.flatMap((p) => p.groupBudgets.map((g) => g.id)));
+        await addSecond([
+            ...[...hostnames].map((target) => ({ kind: 'restricted_time' as const, target })),
+            ...[...websites].map((target) => ({ kind: 'website_time' as const, target })),
+            ...[...groupIds].map((target) => ({ kind: 'group_time' as const, target })),
+        ]).catch(() => {});
 
         // Push to server periodically.
         maybeFlushCounters();
 
         // Re-read totals for the limit check and badge display.
-        const { counters = [], settings } = (await browser.storage.local.get(['counters', 'settings'])) as {
-            counters?: CounterRecord[];
-            settings?: { badgeDisplayFormat?: BadgeDisplayFormat };
-        };
+        const { counters = [], settings } = (await browser.storage.local.get(['counters', 'settings'])) as StoredData;
         // The user has already moved on; the next check takes it from here.
-        if (generation !== trackingGeneration) return;
+        if (!countsUnfocusedWindows && generation !== trackingGeneration) return;
 
-        for (const w of blockedWebsites) {
-            const allowed = w.timeAllowed[String(dayOfTheWeek)];
-            if (allowed === -1) continue;
-            const used = totalForTarget(counters, today, 'website_time', w.website);
-            if (used >= allowed) {
+        for (const page of pages) {
+            if (blockIfOverLimit(page, counters)) {
                 if (activeBlockTimer) { clearInterval(activeBlockTimer); activeBlockTimer = null; }
-                redirectToUrl(w, tab, currentUrl, "Time limit reached on " + w.website);
-                return;
+            } else {
+                showTimeLeft(page, counters, settings?.badgeDisplayFormat);
             }
         }
-
-        for (const g of groupBudgets) {
-            const allowed = g.timeAllowed[String(dayOfTheWeek)];
-            if (allowed === -1) continue;
-            const used = totalForTarget(counters, today, 'group_time', g.id);
-            if (used >= allowed) {
-                if (activeBlockTimer) { clearInterval(activeBlockTimer); activeBlockTimer = null; }
-                redirectToUrl(g, tab, "Group Budget", "Time limit reached on Group Budget (" + currentUrl + ")");
-                return;
-            }
-        }
-
-        const badgeTime = getMostRestrictiveBadgeTime(blockedWebsites, groupBudgets, dayOfTheWeek, counters, today);
-        setBadge(badgeTime === -1 ? "" : timeDisplayFormatBadge(badgeTime, settings?.badgeDisplayFormat));
     };
 
     const checkScheduledBlock = (rule: BlockRule, tab: chrome.tabs.Tab): boolean => {
@@ -367,13 +443,11 @@ export default defineBackground(() => {
             .catch(() => {});
     };
 
-    const setBadge = (text: string) => {
-        if (import.meta.env.BROWSER === 'firefox') {
-            browser.browserAction.setBadgeBackgroundColor({ color: "#ae0f0f" });
-            browser.browserAction.setBadgeText({ text });
-        } else {
-            browser.action.setBadgeBackgroundColor({ color: "#ae0f0f" });
-            browser.action.setBadgeText({ text });
-        }
+    // With a tab id the text only shows on that tab, and null clears it again.
+    const setBadge = (text: string | null, tabId?: number) => {
+        const action = import.meta.env.BROWSER === 'firefox' ? browser.browserAction : browser.action;
+        action.setBadgeBackgroundColor({ color: "#ae0f0f" });
+        // The tab may have closed in the meantime.
+        Promise.resolve(action.setBadgeText({ text: text as string, tabId })).catch(() => {});
     };
 });

@@ -94,6 +94,8 @@ options:
 
   settings:
     title: "Instellingen"
+    countUnfocusedWindows: "Tijd tellen in vensters zonder focus"
+    countUnfocusedWindowsTooltip: "De tijd loopt door in elk geopend venster, ook terwijl je een ander gebruikt. Handig met twee schermen. Geminimaliseerde vensters tellen niet mee."
     badgeDisplayFormat: "Badge-weergaveformaat"
     badgeDisplayFormatTooltip: "Kies hoe de tijd wordt weergegeven in de browserbadge. Minutenformaat toont \"25m\", secondenformaat toont \"25:00\"."
     badgeMinutes: "Minuten"

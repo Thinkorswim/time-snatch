@@ -94,6 +94,8 @@ options:
 
   settings:
     title: "설정"
+    countUnfocusedWindows: "포커스되지 않은 창에서도 시간 계산"
+    countUnfocusedWindowsTooltip: "다른 창을 사용하는 동안에도 열려 있는 모든 창에서 시간이 계속 계산됩니다. 화면이 두 개일 때 유용합니다. 최소화된 창은 계산되지 않습니다."
     badgeDisplayFormat: "배지 표시 형식"
     badgeDisplayFormatTooltip: "브라우저 배지에 시간을 표시하는 방법을 선택합니다. 분 형식은 \"25m\", 초 형식은 \"25:00\"으로 표시됩니다."
     badgeMinutes: "분"

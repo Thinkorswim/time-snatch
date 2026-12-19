@@ -94,6 +94,8 @@ options:
 
   settings:
     title: "Ayarlar"
+    countUnfocusedWindows: "Odakta olmayan pencerelerde de süreyi say"
+    countUnfocusedWindowsTooltip: "Başka bir pencereyi kullanırken bile süre tüm açık pencerelerde işlemeye devam eder. İki ekranla kullanışlıdır. Simge durumuna küçültülmüş pencereler sayılmaz."
     badgeDisplayFormat: "Rozet görüntü biçimi"
     badgeDisplayFormatTooltip: "Tarayıcı rozetinde zamanın nasıl gösterileceğini seçin. Dakika biçimi \"25m\", saniye biçimi ise \"25:00\" gösterir."
     badgeMinutes: "Dakika"

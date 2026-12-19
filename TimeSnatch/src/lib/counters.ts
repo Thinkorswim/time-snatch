@@ -48,6 +48,61 @@ export const incrementCounter = (
   return next;
 };
 
+// A target can be open in several places at once. In Chrome and Edge private
+// windows even run their own copy of the background, which shares nothing but
+// storage. So each target remembers up to when its time has been counted, and
+// time before that is never counted again.
+//
+// Returns the new mark, or null when this second has already been counted.
+export const claimSecond = (countedUntil: number | undefined, now: number): number | null => {
+  // A mark far ahead means the clock was set back.
+  if (countedUntil === undefined || countedUntil > now + 1000) return now;
+  // Ticks from different places don't line up, so half a second decides.
+  if (now - countedUntil < 500) return null;
+  return Math.max(countedUntil + 1000, now);
+};
+
+// Counts one second towards each target, at most once per second of real time.
+export const addSecond = (
+  targets: Array<{ kind: CounterKind; target: string }>
+): Promise<void> => {
+  const next = writeLock.then(async () => {
+    const deviceId = await getDeviceId();
+    const day = todayDateStr();
+    const now = Date.now();
+
+    const { counters = [], countedUntil = {} } = (await browser.storage.local.get([
+      "counters",
+      "countedUntil",
+    ])) as { counters?: CounterRecord[]; countedUntil?: Record<string, number> };
+
+    const marks = Object.fromEntries(
+      Object.entries(countedUntil).filter(([, until]) => Math.abs(now - until) < 5000)
+    );
+    const updated = counters.slice();
+    let changed = false;
+
+    for (const { kind, target } of targets) {
+      const mark = `${kind}::${target}`;
+      const claimed = claimSecond(marks[mark], now);
+      if (claimed === null) continue;
+      marks[mark] = claimed;
+      changed = true;
+
+      const key = counterKey(deviceId, day, kind, target);
+      const idx = updated.findIndex((c) => counterKey(c.deviceId, c.day, c.kind, c.target) === key);
+      if (idx === -1) updated.push({ deviceId, day, kind, target, value: 1, syncedAt: null });
+      else updated[idx] = { ...updated[idx], value: updated[idx].value + 1, syncedAt: null };
+    }
+
+    // Saved together, so two writers that overlap still add only one second.
+    if (changed) await browser.storage.local.set({ counters: updated, countedUntil: marks });
+  });
+
+  writeLock = next.catch(() => {});
+  return next;
+};
+
 // Sum across all deviceIds for (day, kind, target). The "true total".
 export const totalForTarget = (
   counters: CounterRecord[],
