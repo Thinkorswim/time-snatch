@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import '~/assets/global.css';
-import { Button } from '@/components/ui/button';
+import { ArrowLeft } from 'lucide-react';
 import { siteOf } from '@/lib/patterns';
 import { goBack } from '@/lib/leavePage';
 import { WAIT_FINISHED, clampWaitSeconds, type WaitFinishedMessage } from '@/lib/waits';
@@ -60,7 +60,14 @@ function Wait() {
       <div className="mt-2 text-7xl sm:text-8xl font-extralight tabular-nums" role="timer" id="waitSeconds">
         {Math.ceil(remainingMs / 1000)}
       </div>
-      <Button className="mt-12 font-geistmono" size="lg" onClick={goBack}>{t('wait.neverMind')}</Button>
+      <button
+        type="button"
+        className="group mt-14 flex items-center gap-3 rounded-full bg-primary/45 px-7 py-3 text-base sm:text-lg transition-colors hover:bg-primary/70 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+        onClick={goBack}
+      >
+        <ArrowLeft strokeWidth={1.5} className="w-4 h-4 transition-transform group-hover:-translate-x-1" />
+        {t('wait.neverMind')}
+      </button>
     </div>
   );
 }
