@@ -46,6 +46,21 @@ popup:
   noGroupBudgetWebsites: "Gösterilecek grup bütçesi sitesi yok."
   budgetLabel: "Bütçe $1"
 
+whatsNew:
+  newIn: "$1 yenilikleri"
+  see: "Yenilikleri gör"
+  title: "$1 sürümündeki yenilikler"
+  link: "Yenilikler"
+  gotIt: "Anladım"
+  wildcard: "YouTube Shorts gibi bir sitenin yalnızca bir bölümünü engelle."
+  wait: "Bir site açılmadan önce kısa bir bekleme."
+  overlay: "Engellenen sayfayı kaplar, böylece kaldığın yeri kaybetmezsin."
+  resetTime: "Gününü gece yarısı yerine 4:00'te başlat."
+  unfocusedWindows: "İkinci ekranında da süre sayılmaya devam eder."
+  goBackTitle: "Geri Dön Düğmesi"
+  goBack: "Engellenen bir sayfadan tek tıkla çık."
+  badgeFormat: "Simgede dakika veya saniye gösterir."
+
 options:
   tabs:
     blockedWebsites: "Engellenen siteler"

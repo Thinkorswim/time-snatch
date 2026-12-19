@@ -16,7 +16,7 @@ import {
 } from "@/components/ui/dialog"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 import { ScrollArea } from "@/components/ui/scroll-area"
-import { Plus, Pencil, Info, ShieldBan, Component, Dot, Settings, ChartNoAxesColumn, Sparkles, CloudOff, CheckCircle2, RefreshCw } from 'lucide-react'
+import { Plus, Pencil, Info, ShieldBan, Component, Dot, Settings, ChartNoAxesColumn, Sparkles, CloudOff, CheckCircle2, RefreshCw, Gift } from 'lucide-react'
 import { loadUserFromStorage } from "@/lib/auth";
 import {
   getSyncStatus,
@@ -41,6 +41,8 @@ import { Switch } from "@/components/ui/switch";
 import { PlusBadge } from "@/components/custom/PlusBadge";
 import { PausedBadge } from "@/components/custom/PausedBadge";
 import { ResetTimeField } from "@/components/custom/ResetTimeField";
+import { WhatsNewDialog } from "@/components/custom/WhatsNewDialog";
+import { markNewsSeen } from "@/lib/whatsNew";
 import { hasOverlayPermission, requestOverlayPermission } from "@/lib/overlay";
 import { BadgeDisplayFormat, DEFAULT_BADGE_DISPLAY_FORMAT } from "@/models/BadgeDisplayFormat";
 import {
@@ -101,6 +103,7 @@ function Options() {
   const [errorMsg, setErrorMsg] = useState("");
 
   const [activeTab, setActiveTab] = useState("blockedWebsites");
+  const [isWhatsNewOpen, setIsWhatsNewOpen] = useState(false);
 
   const [quotes, setQuotes] = useState<QuoteRecord[] | null>(null);
   const [deleteQuoteDialogOpen, setDeleteQuoteDialogOpen] = useState(false);
@@ -179,12 +182,23 @@ function Options() {
     return unsubscribe;
   }, [user.extensionsPlus, user.authToken]);
 
+  const openWhatsNew = () => {
+    setIsWhatsNewOpen(true);
+    markNewsSeen().catch(() => {});
+  };
+
   // Restore active tab from query string.
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const section = params.get('section');
     if (section === "gmplus") setActiveTab("gmplus");
     else if (section) setActiveTab(section);
+
+    if (params.has('whatsNew')) {
+      openWhatsNew();
+      // So that reloading the page doesn't open it again.
+      window.history.replaceState(null, '', window.location.pathname);
+    }
   }, []);
 
   const [ctaDiscordIndex, setCtaDiscordIndex] = useState<number>(1);
@@ -1067,11 +1081,16 @@ function Options() {
           </DialogContent>
         </Dialog>
 
+        <WhatsNewDialog open={isWhatsNewOpen} onOpenChange={setIsWhatsNewOpen} />
+
         <footer className="bg-muted rounded-t-lg py-5 px-8 mt-10">
           <div className="container mx-auto flex flex-col sm:flex-row gap-3 sm:gap-0 justify-between items-center text-center text-xs">
             <a href="https://groundedmomentum.com/" target="_blank" rel="noopener noreferrer" className="flex items-center text-muted-foreground font-semibold transition-colors">
               <img src="/images/gm_logo.svg" alt="Grounded Momentum Logo" className="w-6 h-6 mr-2" /> Grounded Momentum <Dot className='w-2 h-2 mx-1' /> 2026
             </a>
+            <button className="flex items-center text-muted-foreground font-semibold" onClick={openWhatsNew}>
+              <Gift className="w-4 h-4 mr-1.5" /> {t('whatsNew.link')}
+            </button>
             <div className="flex items-center text-muted-foreground font-semibold">
               {ctaDiscordText}
               <div className='flex items-center'>

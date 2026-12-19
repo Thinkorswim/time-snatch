@@ -13,6 +13,7 @@ import { createBlockNavigation } from "@/lib/blockNavigation";
 import { OVERLAY_GO_BACK, createOverlays, hasOverlayPermission, type OverlayGoBackMessage, type OverlayResult } from "@/lib/overlay";
 import { closeTab } from "@/lib/leavePage";
 import { isAllowedPage, isPattern, matchesWebsite, websiteApplies } from "@/lib/patterns";
+import { announceUpdate } from "@/lib/whatsNew";
 import { WAIT_FINISHED, clampWaitSeconds, createVisits, type WaitFinishedMessage } from "@/lib/waits";
 import type { BadgeDisplayFormat } from "@/models/BadgeDisplayFormat";
 
@@ -48,6 +49,9 @@ export default defineBackground(() => {
     browser.runtime.onInstalled.addListener(async (object) => {
         if (object.reason === 'install') {
             browser.runtime.openOptionsPage();
+        }
+        if (object.reason === 'update') {
+            announceUpdate(object.previousVersion).catch(() => {});
         }
         await runLocalMigration().catch(() => {});
         await seedFreshInstall().catch(() => {});

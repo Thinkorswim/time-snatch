@@ -46,6 +46,21 @@ popup:
   noGroupBudgetWebsites: "Geen groepsbudget-sites om weer te geven."
   budgetLabel: "Budget $1"
 
+whatsNew:
+  newIn: "Nieuw in $1"
+  see: "Bekijk wat er nieuw is"
+  title: "Nieuw in $1"
+  link: "Wat is er nieuw"
+  gotIt: "Begrepen"
+  wildcard: "Blokkeer alleen een deel van een site, zoals YouTube Shorts."
+  wait: "Een korte pauze voordat een website opent."
+  overlay: "Bedekt een geblokkeerde pagina, zodat je niets kwijtraakt."
+  resetTime: "Begin je dag om 4:00 in plaats van om middernacht."
+  unfocusedWindows: "De tijd loopt door op je tweede scherm."
+  goBackTitle: "Terugknop"
+  goBack: "Verlaat een geblokkeerde pagina met één klik."
+  badgeFormat: "Toont minuten of seconden op het pictogram."
+
 options:
   tabs:
     blockedWebsites: "Geblokkeerde sites"

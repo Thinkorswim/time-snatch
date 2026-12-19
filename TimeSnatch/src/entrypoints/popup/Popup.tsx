@@ -7,7 +7,7 @@ import { ScrollArea } from "@/components/ui/scroll-area"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Button } from "@/components/ui/button"
 import { ProgressGlobal } from '@/components/ui/progress-global'
-import { Cog, ShieldBan, Component, ChartNoAxesColumn, Sparkles } from 'lucide-react'
+import { Cog, ShieldBan, Component, ChartNoAxesColumn, Sparkles, Gift, X } from 'lucide-react'
 import {
   syncBlockedWebsites,
   syncGroupBudgets,
@@ -20,6 +20,7 @@ import { hasApiPermission } from '@/lib/permissions';
 import { totalForTarget } from '@/lib/counters';
 import { useCurrentDay } from '@/hooks/use-current-day';
 import { t, useLocale } from '@/lib/i18n';
+import { WHATS_NEW_VERSION, hasUnseenNews, markNewsSeen } from '@/lib/whatsNew';
 
 function Popup() {
   useLocale();
@@ -31,12 +32,23 @@ function Popup() {
   const [highlightedWebsite, setHighlightedWebsite] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState('blockedWebsites');
   const [extensionsPlusUser, setIsProUser] = useState(false);
+  const [showNews, setShowNews] = useState(false);
 
   const { key: today, weekday: dayOfTheWeek } = useCurrentDay();
 
   const openStatisticsPage = () => {
     const url = browser.runtime.getURL('/options.html?section=statistics');
     browser.tabs.create({ url });
+  };
+
+  const closeNews = () => {
+    setShowNews(false);
+    markNewsSeen().catch(() => {});
+  };
+
+  const openNews = () => {
+    closeNews();
+    browser.tabs.create({ url: browser.runtime.getURL('/options.html?whatsNew=1') });
   };
 
   // Sort visible websites - highlighted first, then the rest in insertion order.
@@ -71,6 +83,7 @@ function Popup() {
 
   useEffect(() => {
     browser.runtime.connect();
+    hasUnseenNews().then(setShowNews).catch(() => {});
 
     browser.storage.local.get(["user", "blockedWebsites", "groupBudgets", "counters"]).then(async (data: Record<string, any>) => {
       if (data.user?.extensionsPlus) setIsProUser(true);
@@ -153,6 +166,17 @@ function Popup() {
           <Cog className='w-5 h-5 text-chart-1 cursor-pointer' onClick={() => browser.runtime.openOptionsPage()} />
         </div>
       </div>
+
+      {showNews && (
+        <div className="mx-3 mb-2 py-2 px-3 flex items-center gap-2 rounded-lg bg-primary/60 text-xs">
+          <Gift className="w-4 h-4 shrink-0 text-chart-1" />
+          <span className="font-bold">{t('whatsNew.newIn', [WHATS_NEW_VERSION])}</span>
+          <button className="ml-auto font-bold text-chart-1 underline text-right" onClick={openNews}>{t('whatsNew.see')}</button>
+          <button className="shrink-0 opacity-60 hover:opacity-100 transition-opacity" aria-label={t('common.close')} onClick={closeNews}>
+            <X className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      )}
 
       <Tabs value={activeTab} onValueChange={setActiveTab} defaultValue="blockedWebsites">
         <div className='flex items-center justify-center w-full mb-1'>

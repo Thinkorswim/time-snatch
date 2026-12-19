@@ -46,6 +46,21 @@ popup:
   noGroupBudgetWebsites: "Brak stron budżetu grupy do wyświetlenia."
   budgetLabel: "Budżet $1"
 
+whatsNew:
+  newIn: "Nowości w $1"
+  see: "Zobacz nowości"
+  title: "Co nowego w $1"
+  link: "Co nowego"
+  gotIt: "Rozumiem"
+  wildcard: "Blokuj tylko część strony, np. YouTube Shorts."
+  wait: "Krótka przerwa przed otwarciem strony."
+  overlay: "Zasłania zablokowaną stronę, więc nie tracisz swojego miejsca."
+  resetTime: "Zaczynaj dzień o 4:00 zamiast o północy."
+  unfocusedWindows: "Czas jest liczony także na drugim ekranie."
+  goBackTitle: "Przycisk Wróć"
+  goBack: "Opuść zablokowaną stronę jednym kliknięciem."
+  badgeFormat: "Pokazuje minuty lub sekundy na ikonie."
+
 options:
   tabs:
     blockedWebsites: "Zablokowane strony"

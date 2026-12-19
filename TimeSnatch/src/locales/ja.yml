@@ -46,6 +46,21 @@ popup:
   noGroupBudgetWebsites: "表示するグループ予算のサイトはありません。"
   budgetLabel: "予算 $1"
 
+whatsNew:
+  newIn: "$1 の新機能"
+  see: "詳しく見る"
+  title: "$1 の新機能"
+  link: "新機能"
+  gotIt: "OK"
+  wildcard: "YouTube ショートなど、サイトの一部だけをブロックできます。"
+  wait: "サイトが開く前に少し間を置きます。"
+  overlay: "ブロックしたページを覆うので、見ていた場所を失いません。"
+  resetTime: "1 日の始まりを午前 0 時ではなく 4:00 にできます。"
+  unfocusedWindows: "2 台目の画面でも時間の計測が続きます。"
+  goBackTitle: "戻るボタン"
+  goBack: "ブロックされたページからワンクリックで離れられます。"
+  badgeFormat: "アイコンに分または秒を表示します。"
+
 options:
   tabs:
     blockedWebsites: "ブロック中のサイト"
