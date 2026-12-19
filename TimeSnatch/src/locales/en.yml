@@ -99,7 +99,7 @@ options:
   settings:
     title: "Settings"
     countUnfocusedWindows: "Count Time in Unfocused Windows"
-    countUnfocusedWindowsTooltip: "Time keeps counting in every open window, even while you use another one. Handy with two screens. Minimized windows don't count."
+    countUnfocusedWindowsTooltip: "Time keeps counting in every open window, even while you use another one. Handy with two screens. Background tabs and minimized windows only count while they play sound, like a popped-out video."
     blockWithOverlay: "Overlay Instead of Redirect"
     blockWithOverlayTooltip: "Covers a blocked page right where it is instead of sending you to another one, so you don't lose your place. Websites with a custom redirect still redirect. Your browser will ask for access to websites."
     resetTime: "Daily Reset Time"

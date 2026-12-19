@@ -95,7 +95,7 @@ options:
   settings:
     title: "Impostazioni"
     countUnfocusedWindows: "Conta il tempo nelle finestre non attive"
-    countUnfocusedWindowsTooltip: "Il tempo continua a scorrere in ogni finestra aperta, anche mentre ne usi un'altra. Utile con due schermi. Le finestre ridotte a icona non contano."
+    countUnfocusedWindowsTooltip: "Il tempo continua a scorrere in ogni finestra aperta, anche mentre ne usi un'altra. Utile con due schermi. Le schede in background e le finestre ridotte a icona contano solo mentre riproducono audio, come un video in una finestra mobile."
     blockWithOverlay: "Copri invece di reindirizzare"
     blockWithOverlayTooltip: "Copre la pagina bloccata dove si trova invece di mandarti su un'altra, così non perdi il punto in cui eri. I siti con un reindirizzamento personalizzato reindirizzano comunque. Il browser chiederà l'accesso ai siti web."
     resetTime: "Ora di azzeramento"

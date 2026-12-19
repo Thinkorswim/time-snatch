@@ -95,7 +95,7 @@ options:
   settings:
     title: "Paramètres"
     countUnfocusedWindows: "Compter le temps dans les fenêtres inactives"
-    countUnfocusedWindowsTooltip: "Le temps continue de compter dans chaque fenêtre ouverte, même si vous en utilisez une autre. Pratique avec deux écrans. Les fenêtres réduites ne comptent pas."
+    countUnfocusedWindowsTooltip: "Le temps continue de compter dans chaque fenêtre ouverte, même si vous en utilisez une autre. Pratique avec deux écrans. Les onglets en arrière-plan et les fenêtres réduites ne comptent que lorsqu'ils diffusent du son, comme une vidéo détachée."
     blockWithOverlay: "Recouvrir au lieu de rediriger"
     blockWithOverlayTooltip: "Recouvre la page bloquée sur place au lieu de vous envoyer vers une autre, pour que vous ne perdiez pas votre place. Les sites avec une redirection personnalisée redirigent toujours. Votre navigateur demandera l'accès aux sites web."
     resetTime: "Heure de réinitialisation"

@@ -95,7 +95,7 @@ options:
   settings:
     title: "Ayarlar"
     countUnfocusedWindows: "Odakta olmayan pencerelerde de süreyi say"
-    countUnfocusedWindowsTooltip: "Başka bir pencereyi kullanırken bile süre tüm açık pencerelerde işlemeye devam eder. İki ekranla kullanışlıdır. Simge durumuna küçültülmüş pencereler sayılmaz."
+    countUnfocusedWindowsTooltip: "Başka bir pencereyi kullanırken bile süre tüm açık pencerelerde işlemeye devam eder. İki ekranla kullanışlıdır. Arka plandaki sekmeler ve simge durumuna küçültülmüş pencereler yalnızca ses çalarken sayılır, örneğin ayrı pencerede oynatılan bir video."
     blockWithOverlay: "Yönlendirmek yerine kapla"
     blockWithOverlayTooltip: "Engellenen sayfayı sizi başka bir sayfaya göndermek yerine olduğu yerde kaplar, böylece kaldığınız yeri kaybetmezsiniz. Özel yönlendirmesi olan siteler yönlendirmeye devam eder. Tarayıcınız web sitelerine erişim izni isteyecek."
     resetTime: "Günlük sıfırlama saati"

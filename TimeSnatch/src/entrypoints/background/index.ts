@@ -74,8 +74,8 @@ export default defineBackground(() => {
 
     let activeBlockTimer: NodeJS.Timeout | null = null;
 
-    // Plus setting: time counts in every window that isn't minimized, instead of
-    // only in the focused one.
+    // Plus setting: time counts in every window that isn't minimized and in every tab
+    // that plays sound, instead of only in the focused window.
     let countsUnfocusedWindows = false;
 
     const loadCountsUnfocusedWindows = async () => {
@@ -433,7 +433,7 @@ export default defineBackground(() => {
             if (await browser.idle?.queryState(15) === 'locked') return;
 
             const [tabs, windows, data] = await Promise.all([
-                browser.tabs.query({ active: true }),
+                browser.tabs.query({}),
                 browser.windows.getAll(),
                 readStoredData(),
             ]);
@@ -441,7 +441,9 @@ export default defineBackground(() => {
 
             const pages: LimitedPage[] = [];
             for (const tab of tabs) {
-                if (!tab.url || minimized.has(tab.windowId)) continue;
+                // A popped-out video keeps playing while its own tab is out of sight.
+                const isInUse = tab.audible || (tab.active && !minimized.has(tab.windowId));
+                if (!tab.url || !isInUse) continue;
                 const page = findRules(tab, data);
                 if (page && blockIfOverLimit(page, data)) continue;
                 if (waitIfNeeded(tab, page, data)) continue;

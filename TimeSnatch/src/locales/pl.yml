@@ -95,7 +95,7 @@ options:
   settings:
     title: "Ustawienia"
     countUnfocusedWindows: "Licz czas w nieaktywnych oknach"
-    countUnfocusedWindowsTooltip: "Czas jest liczony w każdym otwartym oknie, nawet gdy używasz innego. Przydatne przy dwóch ekranach. Zminimalizowane okna się nie liczą."
+    countUnfocusedWindowsTooltip: "Czas jest liczony w każdym otwartym oknie, nawet gdy używasz innego. Przydatne przy dwóch ekranach. Karty w tle i zminimalizowane okna liczą się tylko wtedy, gdy odtwarzają dźwięk, np. film w osobnym okienku."
     blockWithOverlay: "Zasłaniaj zamiast przekierowywać"
     blockWithOverlayTooltip: "Zasłania zablokowaną stronę na miejscu, zamiast wysyłać Cię na inną, więc nie tracisz miejsca, w którym byłeś. Strony z własnym przekierowaniem nadal przekierowują. Przeglądarka poprosi o dostęp do stron."
     resetTime: "Godzina dziennego resetu"

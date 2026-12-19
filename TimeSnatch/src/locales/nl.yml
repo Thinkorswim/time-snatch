@@ -95,7 +95,7 @@ options:
   settings:
     title: "Instellingen"
     countUnfocusedWindows: "Tijd tellen in vensters zonder focus"
-    countUnfocusedWindowsTooltip: "De tijd loopt door in elk geopend venster, ook terwijl je een ander gebruikt. Handig met twee schermen. Geminimaliseerde vensters tellen niet mee."
+    countUnfocusedWindowsTooltip: "De tijd loopt door in elk geopend venster, ook terwijl je een ander gebruikt. Handig met twee schermen. Achtergrondtabbladen en geminimaliseerde vensters tellen alleen mee zolang ze geluid afspelen, zoals een losgekoppelde video."
     blockWithOverlay: "Afdekken in plaats van omleiden"
     blockWithOverlayTooltip: "Dekt een geblokkeerde pagina ter plekke af in plaats van je naar een andere te sturen, zodat je niet kwijtraakt waar je was. Sites met een aangepaste omleiding leiden nog steeds om. Je browser vraagt om toegang tot websites."
     resetTime: "Dagelijkse resettijd"
