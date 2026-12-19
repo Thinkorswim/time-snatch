@@ -60,7 +60,8 @@ export const ResetTimeField: React.FC<ResetTimeFieldProps> = ({ minutes, hasPlus
             <Input
                 id="resetTime"
                 type="time"
-                className="w-auto bg-background"
+                // Chrome and Edge draw the clock in black by default.
+                className="w-auto h-[38px] bg-background [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:[filter:invert(0.5)_sepia(1)_saturate(1.8)]"
                 value={hasPlus ? value : '00:00'}
                 readOnly={!hasPlus}
                 onClick={hasPlus ? undefined : onUpgrade}
