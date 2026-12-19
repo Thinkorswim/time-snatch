@@ -357,11 +357,16 @@ function Options() {
     syncSettingsBg();
   };
 
-  // Stays on this device, because it depends on how many screens it has.
   const saveCountUnfocusedWindows = async (enabled: boolean) => {
     setCountUnfocusedWindows(enabled);
-    const { settings } = (await browser.storage.local.get('settings')) as { settings?: Record<string, any> };
-    await browser.storage.local.set({ settings: { ...(settings ?? {}), countUnfocusedWindows: enabled } });
+    const result = (await browser.storage.local.get('settings')) as { settings?: Record<string, any> };
+    const settings = {
+      ...(result.settings ?? {}),
+      countUnfocusedWindows: enabled,
+      countUnfocusedWindowsUpdatedAt: new Date().toISOString(),
+    };
+    await browser.storage.local.set({ settings });
+    syncSettingsBg();
   };
 
   const handleCountUnfocusedWindowsChange = (enabled: boolean) => {

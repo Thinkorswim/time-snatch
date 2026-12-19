@@ -139,13 +139,14 @@ export const syncBlockedWebsites = async (authToken: string): Promise<void> => {
 
     if (pushRes.ok) {
       const now = new Date().toISOString();
-      const pushedKeys = new Set(unsynced.map((u) => u.website));
+      // Only rows still as they were sent: one edited meanwhile has to go out again.
+      const pushed = new Map(unsynced.map((u) => [u.website, u.updatedAt]));
       const { blockedWebsites: fresh = [] } = (await browser.storage.local.get(
         "blockedWebsites"
       )) as { blockedWebsites?: BlockedWebsiteRecord[] };
       await browser.storage.local.set({
         blockedWebsites: fresh.map((w) =>
-          pushedKeys.has(w.website) ? { ...w, syncedAt: now } : w
+          pushed.get(w.website) === w.updatedAt ? { ...w, syncedAt: now } : w
         ),
       });
     }
@@ -221,12 +222,12 @@ export const syncGroupBudgets = async (authToken: string): Promise<void> => {
 
     if (pushRes.ok) {
       const now = new Date().toISOString();
-      const pushedIds = new Set(unsynced.map((u) => u.id));
+      const pushed = new Map(unsynced.map((u) => [u.id, u.updatedAt]));
       const { groupBudgets: fresh = [] } = (await browser.storage.local.get(
         "groupBudgets"
       )) as { groupBudgets?: GroupBudgetRecord[] };
       await browser.storage.local.set({
-        groupBudgets: fresh.map((g) => (pushedIds.has(g.id) ? { ...g, syncedAt: now } : g)),
+        groupBudgets: fresh.map((g) => (pushed.get(g.id) === g.updatedAt ? { ...g, syncedAt: now } : g)),
       });
     }
   }
@@ -293,12 +294,12 @@ export const syncQuotes = async (authToken: string): Promise<void> => {
 
     if (pushRes.ok) {
       const now = new Date().toISOString();
-      const pushedIds = new Set(unsynced.map((u) => u.id));
+      const pushed = new Map(unsynced.map((u) => [u.id, u.deletedAt]));
       const { quotes: fresh = [] } = (await browser.storage.local.get("quotes")) as {
         quotes?: QuoteRecord[];
       };
       await browser.storage.local.set({
-        quotes: fresh.map((q) => (pushedIds.has(q.id) ? { ...q, syncedAt: now } : q)),
+        quotes: fresh.map((q) => (pushed.get(q.id) === q.deletedAt ? { ...q, syncedAt: now } : q)),
       });
     }
   }
@@ -341,7 +342,7 @@ export const syncQuotes = async (authToken: string): Promise<void> => {
 
 // Settings
 
-const SETTING_FIELDS = ["password", "badgeDisplayFormat"] as const;
+const SETTING_FIELDS = ["password", "badgeDisplayFormat", "countUnfocusedWindows"] as const;
 
 export const syncSettings = async (authToken: string): Promise<void> => {
   const { settings: localRaw } = (await browser.storage.local.get("settings")) as {
@@ -434,13 +435,13 @@ export const syncCounters = async (authToken: string): Promise<void> => {
 
     if (pushRes.ok) {
       const now = new Date().toISOString();
-      const pushedKeys = new Set(unsynced.map(counterKey));
+      const pushed = new Map(unsynced.map((c) => [counterKey(c), c.value]));
       const { counters: fresh = [] } = (await browser.storage.local.get("counters")) as {
         counters?: CounterRecord[];
       };
       await browser.storage.local.set({
         counters: fresh.map((c) =>
-          pushedKeys.has(counterKey(c)) ? { ...c, syncedAt: now } : c
+          pushed.get(counterKey(c)) === c.value ? { ...c, syncedAt: now } : c
         ),
       });
     }
