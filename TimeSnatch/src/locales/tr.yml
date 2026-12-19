@@ -158,6 +158,10 @@ form:
   disableOnDay: "$1 günleri devre dışı bırak"
   customRedirect: "Özel yönlendirme"
   customRedirectTooltip: "Varsayılan ilham verici alıntılar sayfası yerine seçtiğin bir siteye yönlendirir."
+  waitBeforeOpening: "Açmadan önce bekle"
+  waitTooltip: "Site açılmadan önce her ziyarette bir kez kısa bir geri sayım gösterir. Başka bir sekmeye bakarken duraklar."
+  waitSeconds: "saniye"
+  waitPausedHint: "Bekleme, Plus'ın bir parçasıdır. Yükseltene kadar duraklatıldı."
   blockInIncognito: "Gizli modda engelle"
   blockInIncognitoTooltipPre: "Bunun çalışması için uzantıyı gizli modda etkinleştirmen gerekir, şurada gösterildiği gibi"
   blockInIncognitoTooltipLink: "burada"
@@ -186,6 +190,7 @@ form:
 
 blockedWebsitesTable:
   alwaysAllowed: "Her zaman izinli:"
+  waitsBeforeOpening: "Açmadan önce $1 sn bekler"
   website: "Site"
   allowedPerDay: "Günlük izin verilen"
   timeLeftToday: "Bugün kalan süre"
@@ -348,3 +353,8 @@ gmPlus:
   errorGoogleSignIn: "Google ile giriş başarısız"
   errorEmailRequired: "E-posta gereklidir"
   errorForgotPassword: "Şifre sıfırlama e-postası gönderilemedi"
+
+wait:
+  question: "Bunu gerçekten açmak istiyor musun?"
+  opensIn: "$1 için kalan süre"
+  neverMind: "Vazgeç"

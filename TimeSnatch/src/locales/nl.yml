@@ -158,6 +158,10 @@ form:
   disableOnDay: "Uitschakelen op $1"
   customRedirect: "Aangepaste omleiding"
   customRedirectTooltip: "Verwijst naar een gekozen site in plaats van de standaardpagina met inspirerende citaten."
+  waitBeforeOpening: "Wachten voor het openen"
+  waitTooltip: "Toont één keer per bezoek een korte aftelling voordat de site opent. Die pauzeert terwijl je een ander tabblad bekijkt."
+  waitSeconds: "seconden"
+  waitPausedHint: "Wachten hoort bij Plus. Het is gepauzeerd tot je upgradet."
   blockInIncognito: "Blokkeren in incognito"
   blockInIncognitoTooltipPre: "Je moet de extensie in incognitomodus inschakelen om dit te laten werken, zoals"
   blockInIncognitoTooltipLink: "hier"
@@ -186,6 +190,7 @@ form:
 
 blockedWebsitesTable:
   alwaysAllowed: "Altijd toegestaan:"
+  waitsBeforeOpening: "Wacht $1 s voor het openen"
   website: "Website"
   allowedPerDay: "Toegestaan per dag"
   timeLeftToday: "Resterende tijd vandaag"
@@ -348,3 +353,8 @@ gmPlus:
   errorGoogleSignIn: "Inloggen met Google mislukt"
   errorEmailRequired: "E-mail is vereist"
   errorForgotPassword: "Verzenden van wachtwoord-reset-e-mail mislukt"
+
+wait:
+  question: "Wil je dit echt openen?"
+  opensIn: "$1 opent over"
+  neverMind: "Laat maar"

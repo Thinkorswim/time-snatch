@@ -6,6 +6,9 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import { Check, Info, Plus, X } from "lucide-react";
 import { Button } from '@/components/ui/button';
 import { validateURL, timeDisplayFormat, numberToDay } from '@/lib/utils';
+import { WaitField } from '@/components/custom/WaitField';
+import { DEFAULT_WAIT_SECONDS, clampWaitSeconds } from '@/lib/waits';
+import { WebsiteSubmitButton } from '@/components/custom/WebsiteField';
 import { t, useLocale, weekdaysShort } from "@/lib/i18n";
 import { RoundSlider, ISettingsPointer } from 'mz-react-round-slider';
 import { syncGroupBudgetsBg, type GroupBudgetRecord } from '@/lib/sync';
@@ -14,9 +17,11 @@ import { useIsMobile } from '@/hooks/use-mobile';
 interface GlobalTimeBudgetFormProps {
     callback?: () => void;
     existingBudget: GroupBudgetRecord;
+    hasPlus: boolean;
+    onUpgrade: () => void;
 }
 
-export const GlobalTimeBudgetForm: React.FC<GlobalTimeBudgetFormProps> = ({ callback, existingBudget }) => {
+export const GlobalTimeBudgetForm: React.FC<GlobalTimeBudgetFormProps> = ({ callback, existingBudget, hasPlus, onUpgrade }) => {
     useLocale();
     const isMobile = useIsMobile();
     const dayShort = weekdaysShort();
@@ -29,6 +34,11 @@ export const GlobalTimeBudgetForm: React.FC<GlobalTimeBudgetFormProps> = ({ call
     const [isRedirectEnabled, setIsRedirectEnabled] = useState(globalTimeBudgetProp.redirectUrl !== "");
     const [redirectValue, setRedirectValue] = useState(globalTimeBudgetProp.redirectUrl);
     const [isValidRedirect, setIsValidRedirect] = useState(true);
+
+    const [isWaitEnabled, setIsWaitEnabled] = useState(!!globalTimeBudgetProp.waitSeconds);
+    const [waitValue, setWaitValue] = useState(String(globalTimeBudgetProp.waitSeconds || DEFAULT_WAIT_SECONDS));
+    const waitSeconds = isWaitEnabled ? clampWaitSeconds(waitValue) : 0;
+    const needsPlus = !hasPlus && waitSeconds > 0 && waitSeconds !== globalTimeBudgetProp.waitSeconds;
 
     const [isScheduleEnabled, setIsScheduleEnabled] = useState(globalTimeBudgetProp.scheduledBlockRanges.length > 0);
 
@@ -235,6 +245,7 @@ export const GlobalTimeBudgetForm: React.FC<GlobalTimeBudgetFormProps> = ({ call
             variableSchedule: isVariableScheduleEnabled,
             redirectUrl: isRedirectEnabled ? redirectValue : "",
             scheduledBlockRanges,
+            waitSeconds,
             updatedAt: now,
             syncedAt: null,
         };
@@ -763,9 +774,11 @@ export const GlobalTimeBudgetForm: React.FC<GlobalTimeBudgetFormProps> = ({ call
                     )}
             </div>
 
-            <div className='w-full text-right mb-2'>
-                <Button className="mt-8" onClick={updateGlobalTimeBudget}> {t('form.updateBudget')} </Button>
-            </div>
+            <WaitField enabled={isWaitEnabled} onEnabledChange={setIsWaitEnabled} seconds={waitValue} onSecondsChange={setWaitValue} />
+
+            <WebsiteSubmitButton needsPlus={needsPlus} onSubmit={updateGlobalTimeBudget} onUpgrade={onUpgrade}>
+                {t('form.updateBudget')}
+            </WebsiteSubmitButton>
 
         </div >
 

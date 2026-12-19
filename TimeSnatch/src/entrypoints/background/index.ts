@@ -10,6 +10,7 @@ import { addSecond, incrementCounter, totalForTarget, todayDateStr } from "@/lib
 import { runLocalMigration, seedFreshInstall } from "@/lib/migrate";
 import { createBlockNavigation } from "@/lib/blockNavigation";
 import { isAllowedPage, isPattern, matchesWebsite, websiteApplies } from "@/lib/patterns";
+import { WAIT_FINISHED, clampWaitSeconds, createVisits, type WaitFinishedMessage } from "@/lib/waits";
 import type { BadgeDisplayFormat } from "@/models/BadgeDisplayFormat";
 
 const COUNTER_FLUSH_INTERVAL = 30 * 1000;
@@ -95,9 +96,25 @@ export default defineBackground(() => {
     });
 
     const blockNavigation = createBlockNavigation();
+    const visits = createVisits();
+
+    browser.tabs.onCreated.addListener((tab) => visits.onTabCreated(tab));
+
+    // The waiting screen reports here before it opens the page.
+    browser.runtime.onMessage.addListener((message: WaitFinishedMessage, sender, sendResponse) => {
+        const tab = sender.tab;
+        if (message?.type !== WAIT_FINISHED || tab?.id === undefined) return;
+        readStoredData().then((data) => {
+            const page = findRules({ ...tab, url: message.url }, data);
+            visits.start(tab.id!, page ? ruleIds(page) : []);
+            blockNavigation.onWaitFinished(tab.id!);
+        }).catch(() => {}).finally(() => sendResponse(true));
+        return true;
+    });
 
     browser.tabs.onUpdated.addListener((tabId, changedInfo, tab) => {
         const mayStepOver = changedInfo.url ? blockNavigation.onUrlChange(tabId, changedInfo.url) : false;
+        if (changedInfo.url) visits.onPageOpened(tabId);
         if (tab.active && tab.url) {
             stopCurrentBlocking();
             // No delay when going back, so the blocked page barely flashes up.
@@ -105,7 +122,10 @@ export default defineBackground(() => {
         }
     });
 
-    browser.tabs.onRemoved.addListener((tabId) => blockNavigation.onRemoved(tabId));
+    browser.tabs.onRemoved.addListener((tabId) => {
+        blockNavigation.onRemoved(tabId);
+        visits.onRemoved(tabId);
+    });
 
     browser.tabs.onActivated.addListener((activeInfo) => {
         stopCurrentBlocking();
@@ -274,14 +294,58 @@ export default defineBackground(() => {
         return false;
     };
 
+    const ruleIds = (page: LimitedPage): string[] => [
+        ...page.websites.map((w) => w.website),
+        ...page.groupBudgets.map((g) => g.id),
+    ];
+
+    // Pages that were already open when the background started. A page that is only
+    // just opening may have started the background itself (as in a new private
+    // window), so this waits until the browser has reported those.
+    setTimeout(() => {
+        Promise.all([browser.tabs.query({}), readStoredData()]).then(([tabs, data]) => {
+            for (const tab of tabs) {
+                const page = tab.url ? findRules(tab, data) : null;
+                if (page) visits.onStartup(tab.id!, ruleIds(page));
+            }
+        }).catch(() => {});
+    }, 1000);
+
+    // Plus option: shows the waiting screen before a page of a website or group opens.
+    const waitIfNeeded = (tab: chrome.tabs.Tab, page: LimitedPage | null, data: StoredData): boolean => {
+        const tabId = tab.id!;
+        visits.onPageSeen(tabId, page ? ruleIds(page) : []);
+
+        const dayOfTheWeek = (new Date().getDay() + 6) % 7;
+        const waits = !page || data.user?.extensionsPlus !== true ? [] : [
+            ...page.websites.map((w) => ({ rule: w as BlockRule, id: w.website })),
+            ...page.groupBudgets.map((g) => ({ rule: g as BlockRule, id: g.id })),
+        ].filter(({ rule, id }) =>
+            !!rule.waitSeconds &&
+            // -1 means the day is off.
+            rule.timeAllowed[String(dayOfTheWeek)] !== -1 &&
+            visits.needsWait(tabId, id)
+        ).map(({ rule }) => clampWaitSeconds(rule.waitSeconds));
+
+        if (waits.length === 0) {
+            visits.onPageAllowed(tabId);
+            return false;
+        }
+
+        const params = new URLSearchParams({ url: tab.url!, seconds: String(Math.max(...waits)) });
+        blockNavigation.leave(tabId, tab.url!, browser.runtime.getURL(`/wait.html?${params}`)).catch(() => {});
+        return true;
+    };
+
     // Resolves to true when the tab's page is blocked, null when the check is outdated.
     const blockIfNeeded = async (tab: chrome.tabs.Tab, generation: number): Promise<boolean | null> => {
         const data = await readStoredData();
         if (generation !== trackingGeneration) return null;
 
         const page = findRules(tab, data);
+        if (page && blockIfOverLimit(page, data.counters ?? [])) return true;
+        if (waitIfNeeded(tab, page, data)) return true;
         if (!page) return false;
-        if (blockIfOverLimit(page, data.counters ?? [])) return true;
 
         if (activeBlockTimer == null && !countsUnfocusedWindows) {
             activeBlockTimer = setInterval(() => countSecond([page]), 1000);
@@ -313,6 +377,7 @@ export default defineBackground(() => {
                 if (!tab.url || minimized.has(tab.windowId)) continue;
                 const page = findRules(tab, data);
                 if (page && blockIfOverLimit(page, data.counters ?? [])) continue;
+                if (waitIfNeeded(tab, page, data)) continue;
                 blockNavigation.onAllowed(tab.id!, tab.url);
                 if (page) pages.push(page);
                 else setBadge(null, tab.id);

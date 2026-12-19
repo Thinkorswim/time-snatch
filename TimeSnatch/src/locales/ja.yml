@@ -158,6 +158,10 @@ form:
   disableOnDay: "$1に無効化"
   customRedirect: "カスタムリダイレクト"
   customRedirectTooltip: "既定のインスピレーション引用ページの代わりに、選んだサイトへリダイレクトします。"
+  waitBeforeOpening: "開く前に待つ"
+  waitTooltip: "サイトを開く前に短いカウントダウンを、訪問ごとに 1 回表示します。別のタブを見ている間は一時停止します。"
+  waitSeconds: "秒"
+  waitPausedHint: "待機は Plus の機能です。アップグレードするまで一時停止中です。"
   blockInIncognito: "シークレットでブロック"
   blockInIncognitoTooltipPre: "これを機能させるには、こちらに示すようにシークレットモードで拡張機能を有効にする必要があります"
   blockInIncognitoTooltipLink: "こちら"
@@ -186,6 +190,7 @@ form:
 
 blockedWebsitesTable:
   alwaysAllowed: "常に許可:"
+  waitsBeforeOpening: "開く前に $1 秒待機"
   website: "サイト"
   allowedPerDay: "1日の許可時間"
   timeLeftToday: "本日の残り時間"
@@ -348,3 +353,8 @@ gmPlus:
   errorGoogleSignIn: "Google サインインに失敗しました"
   errorEmailRequired: "メールが必要です"
   errorForgotPassword: "パスワードリセットメールの送信に失敗しました"
+
+wait:
+  question: "本当に開きますか？"
+  opensIn: "$1 が開くまで"
+  neverMind: "やめておく"

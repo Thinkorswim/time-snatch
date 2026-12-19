@@ -37,6 +37,7 @@ import { totalForTarget, todayDateStr } from "@/lib/counters";
 import { User } from "@/models/User.ts";
 import { Switch } from "@/components/ui/switch";
 import { PlusBadge } from "@/components/custom/PlusBadge";
+import { PausedBadge } from "@/components/custom/PausedBadge";
 import { BadgeDisplayFormat, DEFAULT_BADGE_DISPLAY_FORMAT } from "@/models/BadgeDisplayFormat";
 import {
   Card,
@@ -253,6 +254,7 @@ function Options() {
     setIsWebsiteDialogOpen(false);
     setEditingBlockedWebsite(null);
     setIsAddGlobalTimeBudgetWebsiteDialogOpen(false);
+    setIsEditGlobalTimeBudgetDialogOpen(false);
     setActiveTab("gmplus");
   };
 
@@ -630,6 +632,20 @@ function Options() {
                           </CardContent>
                         </Card>
 
+                        {!!budget.waitSeconds && (
+                          <Card className="flex-1">
+                            <CardHeader className="p-5">
+                              <CardTitle>{t('form.waitBeforeOpening')}</CardTitle>
+                            </CardHeader>
+                            <CardContent className="p-5 pt-0">
+                              <div className='text-2xl font-medium text-muted-foreground'>
+                                {budget.waitSeconds}s
+                                {!user.extensionsPlus && <PausedBadge hint={t('form.waitPausedHint')} onUpgrade={openPlusTab} />}
+                              </div>
+                            </CardContent>
+                          </Card>
+                        )}
+
                         <Card className="flex-1">
                           <CardHeader className="p-5">
                             <CardTitle>{t('options.groupTimeBudgets.blockInIncognito')}</CardTitle>
@@ -699,6 +715,8 @@ function Options() {
                             <GlobalTimeBudgetForm
                               existingBudget={selectedBudget}
                               callback={() => setIsEditGlobalTimeBudgetDialogOpen(false)}
+                              hasPlus={user.extensionsPlus}
+                              onUpgrade={openPlusTab}
                             />
                           )}
                         </DialogDescription>

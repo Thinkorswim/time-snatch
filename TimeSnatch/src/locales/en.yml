@@ -162,6 +162,10 @@ form:
   disableOnDay: "Disable on $1s"
   customRedirect: "Custom Redirect"
   customRedirectTooltip: "Redirect to a chosen website instead of the default inspirational quotes page."
+  waitBeforeOpening: "Wait Before Opening"
+  waitTooltip: "Shows a short countdown before the website opens, once per visit. It pauses while you look at another tab."
+  waitSeconds: "seconds"
+  waitPausedHint: "Waiting is part of Plus. It's paused until you upgrade."
   blockInIncognito: "Block in Incognito"
   blockInIncognitoTooltipPre: "You need to enable the extension in incognito mode for this to work as shown"
   blockInIncognitoTooltipLink: "here"
@@ -190,6 +194,7 @@ form:
 
 blockedWebsitesTable:
   alwaysAllowed: "Always allowed:"
+  waitsBeforeOpening: "Waits $1s before opening"
   website: "Website"
   allowedPerDay: "Allowed Per Day"
   timeLeftToday: "Time Left Today"
@@ -357,3 +362,8 @@ gmPlus:
   errorGoogleSignIn: "Google sign-in failed"
   errorEmailRequired: "Email is required"
   errorForgotPassword: "Failed to send password reset email"
+
+wait:
+  question: "Do you really want to open this?"
+  opensIn: "$1 opens in"
+  neverMind: "Never mind"

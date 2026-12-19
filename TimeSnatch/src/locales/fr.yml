@@ -158,6 +158,10 @@ form:
   disableOnDay: "Désactiver le $1"
   customRedirect: "Redirection personnalisée"
   customRedirectTooltip: "Redirige vers un site choisi au lieu de la page de citations inspirantes par défaut."
+  waitBeforeOpening: "Attendre avant d'ouvrir"
+  waitTooltip: "Affiche un court compte à rebours avant l'ouverture du site, une fois par visite. Il se met en pause quand vous regardez un autre onglet."
+  waitSeconds: "secondes"
+  waitPausedHint: "L'attente fait partie de Plus. Elle est en pause jusqu'à ce que vous passiez à Plus."
   blockInIncognito: "Bloquer en navigation privée"
   blockInIncognitoTooltipPre: "Vous devez activer l'extension en mode navigation privée pour que cela fonctionne, comme indiqué"
   blockInIncognitoTooltipLink: "ici"
@@ -186,6 +190,7 @@ form:
 
 blockedWebsitesTable:
   alwaysAllowed: "Toujours autorisé :"
+  waitsBeforeOpening: "Attend $1 s avant d'ouvrir"
   website: "Site web"
   allowedPerDay: "Autorisé par jour"
   timeLeftToday: "Temps restant aujourd'hui"
@@ -348,3 +353,8 @@ gmPlus:
   errorGoogleSignIn: "Échec de la connexion avec Google"
   errorEmailRequired: "L'e-mail est requis"
   errorForgotPassword: "Échec de l'envoi de l'e-mail de réinitialisation"
+
+wait:
+  question: "Voulez-vous vraiment ouvrir cette page ?"
+  opensIn: "$1 s'ouvrira dans"
+  neverMind: "Laisser tomber"

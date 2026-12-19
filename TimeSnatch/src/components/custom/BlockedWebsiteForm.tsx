@@ -8,6 +8,8 @@ import { Button } from '@/components/ui/button';
 import { validateURL, timeDisplayFormat, numberToDay } from '@/lib/utils';
 import { isPattern, isWildcardPath, normalizeAllowedPath, siteOf } from '@/lib/patterns';
 import { WebsiteField, WebsiteSubmitButton, resolveWebsite, type WebsiteMode } from '@/components/custom/WebsiteField';
+import { WaitField } from '@/components/custom/WaitField';
+import { DEFAULT_WAIT_SECONDS, clampWaitSeconds } from '@/lib/waits';
 import { t, useLocale, weekdaysShort } from "@/lib/i18n";
 import { RoundSlider, ISettingsPointer } from 'mz-react-round-slider';
 import { syncBlockedWebsitesBg, type BlockedWebsiteRecord } from '@/lib/sync';
@@ -49,6 +51,10 @@ export const BlockedWebsiteForm: React.FC<BlockedWebsiteFormProps> = ({ callback
     const [isRedirectEnabled, setIsRedirectEnabled] = useState(initialBlockedWebsiteData.redirectUrl !== "");
     const [redirectValue, setRedirectValue] = useState(initialBlockedWebsiteData.redirectUrl);
     const [isValidRedirect, setIsValidRedirect] = useState(true);
+
+    const [isWaitEnabled, setIsWaitEnabled] = useState(!!initialBlockedWebsiteData.waitSeconds);
+    const [waitValue, setWaitValue] = useState(String(initialBlockedWebsiteData.waitSeconds || DEFAULT_WAIT_SECONDS));
+    const waitSeconds = isWaitEnabled ? clampWaitSeconds(waitValue) : 0;
 
     const [isScheduleEnabled, setIsScheduleEnabled] = useState(initialScheduleEnabled);
 
@@ -119,7 +125,8 @@ export const BlockedWebsiteForm: React.FC<BlockedWebsiteFormProps> = ({ callback
     const hasNewWildcardPath = allowedPaths.some(
         (path) => isWildcardPath(path) && !initialBlockedWebsiteData.allowedPaths.includes(path)
     );
-    const needsPlus = !hasPlus && (websiteMode === 'wildcard' || hasNewWildcardPath);
+    const hasNewWait = waitSeconds > 0 && waitSeconds !== initialBlockedWebsiteData.waitSeconds;
+    const needsPlus = !hasPlus && (websiteMode === 'wildcard' || hasNewWildcardPath || hasNewWait);
 
     const handleVariableScheduleEnabledChange = (checked: boolean) => {
         if (!checked) {
@@ -300,6 +307,7 @@ export const BlockedWebsiteForm: React.FC<BlockedWebsiteFormProps> = ({ callback
             redirectUrl: isRedirectEnabled ? redirectValue : "",
             scheduledBlockRanges,
             allowedPaths,
+            waitSeconds,
             updatedAt: now,
             deletedAt: null,
             syncedAt: null,
@@ -340,6 +348,8 @@ export const BlockedWebsiteForm: React.FC<BlockedWebsiteFormProps> = ({ callback
         setIsRedirectEnabled(false);
         setRedirectValue("");
         setIsValidRedirect(true);
+        setIsWaitEnabled(false);
+        setWaitValue(String(DEFAULT_WAIT_SECONDS));
         setIsScheduleEnabled(false);
         setTimeAllowedMinutes([{ value: 5 }]);
         setTimeAllowedHours([{ value: 0 }]);
@@ -943,6 +953,8 @@ export const BlockedWebsiteForm: React.FC<BlockedWebsiteFormProps> = ({ callback
                     )
                 }
             </div>
+
+            <WaitField enabled={isWaitEnabled} onEnabledChange={setIsWaitEnabled} seconds={waitValue} onSecondsChange={setWaitValue} />
 
             <WebsiteSubmitButton
                 needsPlus={needsPlus}

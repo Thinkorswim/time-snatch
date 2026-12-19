@@ -43,6 +43,7 @@ export type BlockedWebsiteRecord = {
   redirectUrl: string;
   scheduledBlockRanges: Array<{ start: number; end: number; days: boolean[] }>;
   allowedPaths: string[];
+  waitSeconds?: number; // Plus: seconds to wait before a page opens, 0 = off
   updatedAt: string; // ISO8601 — full-row LWW
   deletedAt: string | null;
   syncedAt: string | null; // null => unpushed
@@ -57,6 +58,7 @@ export type GroupBudgetRecord = {
   variableSchedule: boolean;
   redirectUrl: string;
   scheduledBlockRanges: Array<{ start: number; end: number; days: boolean[] }>;
+  waitSeconds?: number; // like on a website, for every website in the group
   updatedAt: string;
   deletedAt: string | null;
   syncedAt: string | null;
@@ -130,6 +132,7 @@ export const syncBlockedWebsites = async (authToken: string): Promise<void> => {
           redirectUrl: w.redirectUrl,
           scheduledBlockRanges: w.scheduledBlockRanges,
           allowedPaths: w.allowedPaths,
+          waitSeconds: w.waitSeconds ?? 0,
           updatedAt: w.updatedAt,
           deletedAt: w.deletedAt,
           schemaVersion: 1,
@@ -183,7 +186,8 @@ export const syncBlockedWebsites = async (authToken: string): Promise<void> => {
     }
     // Skip stale incoming row unless it's a tombstone we don't yet have.
     if (existing.updatedAt > item.updatedAt && !item.deletedAt) continue;
-    byKey.set(item.website, { ...item, syncedAt: now });
+    // Keeps fields that a server which isn't updated yet doesn't send.
+    byKey.set(item.website, { ...existing, ...item, syncedAt: now });
   }
 
   await browser.storage.local.set({
@@ -213,6 +217,7 @@ export const syncGroupBudgets = async (authToken: string): Promise<void> => {
           variableSchedule: g.variableSchedule,
           redirectUrl: g.redirectUrl,
           scheduledBlockRanges: g.scheduledBlockRanges,
+          waitSeconds: g.waitSeconds ?? 0,
           updatedAt: g.updatedAt,
           deletedAt: g.deletedAt,
           schemaVersion: 1,
@@ -260,7 +265,7 @@ export const syncGroupBudgets = async (authToken: string): Promise<void> => {
       continue;
     }
     if (existing.updatedAt > item.updatedAt && !item.deletedAt) continue;
-    byId.set(item.id, { ...item, syncedAt: now });
+    byId.set(item.id, { ...existing, ...item, syncedAt: now });
   }
 
   await browser.storage.local.set({

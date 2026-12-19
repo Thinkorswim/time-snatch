@@ -158,6 +158,10 @@ form:
   disableOnDay: "Wyłącz: $1"
   customRedirect: "Niestandardowe przekierowanie"
   customRedirectTooltip: "Przekierowuje na wybraną stronę zamiast domyślnej strony z inspirującymi cytatami."
+  waitBeforeOpening: "Czekaj przed otwarciem"
+  waitTooltip: "Raz na wizytę pokazuje krótkie odliczanie przed otwarciem strony. Zatrzymuje się, gdy patrzysz na inną kartę."
+  waitSeconds: "sekund"
+  waitPausedHint: "Czekanie jest częścią Plus. Jest wstrzymane do czasu przejścia na Plus."
   blockInIncognito: "Blokuj w trybie incognito"
   blockInIncognitoTooltipPre: "Aby to działało, musisz włączyć rozszerzenie w trybie incognito, jak pokazano"
   blockInIncognitoTooltipLink: "tutaj"
@@ -186,6 +190,7 @@ form:
 
 blockedWebsitesTable:
   alwaysAllowed: "Zawsze dozwolone:"
+  waitsBeforeOpening: "Czeka $1 s przed otwarciem"
   website: "Strona"
   allowedPerDay: "Dozwolone dziennie"
   timeLeftToday: "Pozostały czas dziś"
@@ -348,3 +353,8 @@ gmPlus:
   errorGoogleSignIn: "Logowanie przez Google nie powiodło się"
   errorEmailRequired: "E-mail jest wymagany"
   errorForgotPassword: "Nie udało się wysłać e-maila resetującego hasło"
+
+wait:
+  question: "Na pewno chcesz to otworzyć?"
+  opensIn: "$1 otworzy się za"
+  neverMind: "Jednak nie"

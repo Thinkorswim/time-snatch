@@ -158,6 +158,10 @@ form:
   disableOnDay: "$1에 비활성화"
   customRedirect: "사용자 지정 리디렉션"
   customRedirectTooltip: "기본 영감 인용구 페이지 대신 선택한 사이트로 리디렉션합니다."
+  waitBeforeOpening: "열기 전에 기다리기"
+  waitTooltip: "사이트가 열리기 전에 방문할 때마다 한 번 짧은 카운트다운을 표시합니다. 다른 탭을 보는 동안에는 일시 중지됩니다."
+  waitSeconds: "초"
+  waitPausedHint: "기다리기는 Plus 기능입니다. 업그레이드할 때까지 일시 중지됩니다."
   blockInIncognito: "시크릿 모드에서 차단"
   blockInIncognitoTooltipPre: "이 기능이 작동하려면 시크릿 모드에서 확장 프로그램을 활성화해야 합니다. 방법은 여기를 참고하세요"
   blockInIncognitoTooltipLink: "여기"
@@ -186,6 +190,7 @@ form:
 
 blockedWebsitesTable:
   alwaysAllowed: "항상 허용:"
+  waitsBeforeOpening: "열기 전에 $1초 대기"
   website: "사이트"
   allowedPerDay: "하루 허용량"
   timeLeftToday: "오늘 남은 시간"
@@ -348,3 +353,8 @@ gmPlus:
   errorGoogleSignIn: "Google 로그인에 실패했습니다"
   errorEmailRequired: "이메일이 필요합니다"
   errorForgotPassword: "비밀번호 재설정 이메일 전송에 실패했습니다"
+
+wait:
+  question: "정말 여시겠어요?"
+  opensIn: "$1 열리기까지"
+  neverMind: "그만두기"

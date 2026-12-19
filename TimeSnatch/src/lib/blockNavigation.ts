@@ -62,6 +62,12 @@ export const createBlockNavigation = () => {
     if (url !== state.landing) state.landing = undefined;
   };
 
+  // The waiting screen is done and sends the tab back on purpose, which isn't the
+  // user going back to a blocked page.
+  const onWaitFinished = (tabId: number): void => {
+    getState(tabId).landing = undefined;
+  };
+
   const onRemoved = (tabId: number): void => {
     tabs.delete(tabId);
   };
@@ -105,5 +111,5 @@ export const createBlockNavigation = () => {
     return "redirected";
   };
 
-  return { onUrlChange, onAllowed, onRemoved, leave };
+  return { onUrlChange, onAllowed, onWaitFinished, onRemoved, leave };
 };

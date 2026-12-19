@@ -158,6 +158,10 @@ form:
   disableOnDay: "Выключить: $1"
   customRedirect: "Своё перенаправление"
   customRedirectTooltip: "Перенаправляет на выбранный сайт вместо стандартной страницы с вдохновляющими цитатами."
+  waitBeforeOpening: "Ждать перед открытием"
+  waitTooltip: "Показывает короткий обратный отсчёт перед открытием сайта, один раз за посещение. Он останавливается, пока вы смотрите другую вкладку."
+  waitSeconds: "сек."
+  waitPausedHint: "Ожидание входит в Plus. Оно приостановлено, пока вы не перейдёте на Plus."
   blockInIncognito: "Блокировать в инкогнито"
   blockInIncognitoTooltipPre: "Чтобы это работало, нужно включить расширение в режиме инкогнито, как показано"
   blockInIncognitoTooltipLink: "здесь"
@@ -186,6 +190,7 @@ form:
 
 blockedWebsitesTable:
   alwaysAllowed: "Всегда разрешено:"
+  waitsBeforeOpening: "Ожидание $1 с перед открытием"
   website: "Сайт"
   allowedPerDay: "Разрешено в день"
   timeLeftToday: "Осталось сегодня"
@@ -348,3 +353,8 @@ gmPlus:
   errorGoogleSignIn: "Ошибка входа через Google"
   errorEmailRequired: "Email обязателен"
   errorForgotPassword: "Не удалось отправить письмо для сброса пароля"
+
+wait:
+  question: "Вы действительно хотите это открыть?"
+  opensIn: "$1 откроется через"
+  neverMind: "Не надо"
