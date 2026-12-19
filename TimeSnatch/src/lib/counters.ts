@@ -1,8 +1,6 @@
 import type { CounterRecord, CounterKind } from "@/lib/sync";
 import { getDeviceId, syncCountersBg } from "@/lib/sync";
-
-export const todayDateStr = (): string =>
-  new Date().toLocaleDateString("en-CA").slice(0, 10);
+import { currentDay, type DaySettings } from "@/lib/day";
 
 const counterKey = (deviceId: string, day: string, kind: string, target: string): string =>
   `${deviceId}::${day}::${kind}::${target}`;
@@ -17,11 +15,13 @@ export const incrementCounter = (
 ): Promise<void> => {
   const next = writeLock.then(async () => {
     const deviceId = await getDeviceId();
-    const day = todayDateStr();
 
-    const { counters = [] } = (await browser.storage.local.get("counters")) as {
-      counters?: CounterRecord[];
-    };
+    const { counters = [], ...daySettings } = (await browser.storage.local.get([
+      "counters",
+      "settings",
+      "user",
+    ])) as { counters?: CounterRecord[] } & DaySettings;
+    const day = currentDay(daySettings).key;
 
     const key = counterKey(deviceId, day, kind, target);
     const idx = counters.findIndex(
@@ -68,13 +68,15 @@ export const addSecond = (
 ): Promise<void> => {
   const next = writeLock.then(async () => {
     const deviceId = await getDeviceId();
-    const day = todayDateStr();
     const now = Date.now();
 
-    const { counters = [], countedUntil = {} } = (await browser.storage.local.get([
+    const { counters = [], countedUntil = {}, ...daySettings } = (await browser.storage.local.get([
       "counters",
       "countedUntil",
-    ])) as { counters?: CounterRecord[]; countedUntil?: Record<string, number> };
+      "settings",
+      "user",
+    ])) as { counters?: CounterRecord[]; countedUntil?: Record<string, number> } & DaySettings;
+    const day = currentDay(daySettings).key;
 
     const marks = Object.fromEntries(
       Object.entries(countedUntil).filter(([, until]) => Math.abs(now - until) < 5000)
@@ -147,18 +149,6 @@ export const totalsByDayForKind = (
     out[c.day][c.target] = (out[c.day][c.target] || 0) + c.value;
   }
   return out;
-};
-
-// Read-and-aggregate convenience for the background tick: returns the current
-// total for (today, kind, target) including this device's freshest local value.
-export const totalForTargetToday = async (
-  kind: CounterKind,
-  target: string
-): Promise<number> => {
-  const { counters = [] } = (await browser.storage.local.get("counters")) as {
-    counters?: CounterRecord[];
-  };
-  return totalForTarget(counters, todayDateStr(), kind, target);
 };
 
 // Trigger a background sync soon. Cheap to call repeatedly (the bg wrapper

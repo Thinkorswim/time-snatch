@@ -6,7 +6,8 @@ import {
     type GroupBudgetRecord,
     type CounterRecord,
 } from "@/lib/sync";
-import { addSecond, incrementCounter, totalForTarget, todayDateStr } from "@/lib/counters";
+import { addSecond, incrementCounter, totalForTarget } from "@/lib/counters";
+import { currentDay, type ResetTime } from "@/lib/day";
 import { runLocalMigration, seedFreshInstall } from "@/lib/migrate";
 import { createBlockNavigation } from "@/lib/blockNavigation";
 import { OVERLAY_GO_BACK, createOverlays, hasOverlayPermission, type OverlayGoBackMessage, type OverlayResult } from "@/lib/overlay";
@@ -23,7 +24,7 @@ interface StoredData {
     blockedWebsites?: BlockedWebsiteRecord[];
     groupBudgets?: GroupBudgetRecord[];
     counters?: CounterRecord[];
-    settings?: { badgeDisplayFormat?: BadgeDisplayFormat; countUnfocusedWindows?: boolean; blockWithOverlay?: boolean };
+    settings?: { badgeDisplayFormat?: BadgeDisplayFormat; countUnfocusedWindows?: boolean; blockWithOverlay?: boolean; resetTime?: ResetTime };
     user?: { extensionsPlus?: boolean };
 }
 
@@ -323,9 +324,7 @@ export default defineBackground(() => {
     const blockIfOverLimit = ({ tab, websites, groupBudgets }: LimitedPage, data: StoredData): boolean => {
         const counters = data.counters ?? [];
         const currentTabUrl = extractHostnameAndDomain(tab.url!)!;
-        const today = todayDateStr();
-        // Day-of-week: Monday=0 ... Sunday=6 (matches existing `timeAllowed` keys).
-        const dayOfTheWeek = (new Date().getDay() + 6) % 7;
+        const { key: today, weekday: dayOfTheWeek } = currentDay(data);
 
         for (const blockedWebsite of websites) {
             // Scheduled blocks override time limits.
@@ -384,7 +383,7 @@ export default defineBackground(() => {
         const tabId = tab.id!;
         visits.onPageSeen(tabId, page ? ruleIds(page) : []);
 
-        const dayOfTheWeek = (new Date().getDay() + 6) % 7;
+        const dayOfTheWeek = currentDay(data).weekday;
         const waits = !page || data.user?.extensionsPlus !== true ? [] : [
             ...page.websites.map((w) => ({ rule: w as BlockRule, id: w.website })),
             ...page.groupBudgets.map((g) => ({ rule: g as BlockRule, id: g.id })),
@@ -418,7 +417,7 @@ export default defineBackground(() => {
         if (activeBlockTimer == null && !countsUnfocusedWindows) {
             activeBlockTimer = setInterval(() => countSecond([page]), 1000);
         }
-        showTimeLeft(page, data.counters ?? [], data.settings?.badgeDisplayFormat);
+        showTimeLeft(page, data);
         return false;
     };
 
@@ -456,12 +455,12 @@ export default defineBackground(() => {
         }
     };
 
-    const showTimeLeft = (page: LimitedPage, counters: CounterRecord[], format?: BadgeDisplayFormat) => {
-        const dayOfTheWeek = (new Date().getDay() + 6) % 7;
-        const badgeTime = getMostRestrictiveBadgeTime(page.websites, page.groupBudgets, dayOfTheWeek, counters, todayDateStr());
+    const showTimeLeft = (page: LimitedPage, data: StoredData) => {
+        const { key: today, weekday: dayOfTheWeek } = currentDay(data);
+        const badgeTime = getMostRestrictiveBadgeTime(page.websites, page.groupBudgets, dayOfTheWeek, data.counters ?? [], today);
         // With several windows counting, each one shows its own time.
         setBadge(
-            badgeTime === -1 ? "" : timeDisplayFormatBadge(badgeTime, format),
+            badgeTime === -1 ? "" : timeDisplayFormatBadge(badgeTime, data.settings?.badgeDisplayFormat),
             countsUnfocusedWindows ? page.tab.id : undefined
         );
     };
@@ -521,12 +520,13 @@ export default defineBackground(() => {
             if (blockIfOverLimit(page, data)) {
                 if (activeBlockTimer) { clearInterval(activeBlockTimer); activeBlockTimer = null; }
             } else {
-                showTimeLeft(page, data.counters ?? [], data.settings?.badgeDisplayFormat);
+                showTimeLeft(page, data);
             }
         }
     };
 
     const checkScheduledBlock = (rule: BlockRule, tab: chrome.tabs.Tab, data: StoredData): boolean => {
+        // Schedules follow the clock and the calendar, whenever the limits reset.
         const currentTime = new Date();
         const dayOfTheWeek = (currentTime.getDay() + 6) % 7;
         const currentTimestamp = currentTime.getHours() * 60 + currentTime.getMinutes();

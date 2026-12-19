@@ -1,5 +1,5 @@
 "use client"
-import { useState, useEffect } from "react"
+import { useState, useEffect, useMemo } from "react"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import { Bar, BarChart, CartesianGrid, XAxis, LabelList } from "recharts"
 
@@ -26,13 +26,20 @@ import { totalsByDayForKind } from "@/lib/counters"
 
 type RestrictedPerDayChartProps = {
     counters: CounterRecord[],
+    today: Date,
 }
 
-export function RestrictedPerDayChart({ counters }: RestrictedPerDayChartProps) {
+export function RestrictedPerDayChart({ counters, today }: RestrictedPerDayChartProps) {
     useLocale();
-    const historicalRestrictedTimePerDay = totalsByDayForKind(counters, "restricted_time")
+    const historicalRestrictedTimePerDay = useMemo(() => totalsByDayForKind(counters, "restricted_time"), [counters])
 
-    const [selectedDay, setSelectedDay] = useState(new Date());
+    const [weeksBack, setWeeksBack] = useState(0);
+    // The last day of the chart.
+    const selectedDay = useMemo(() => {
+        const date = new Date(today);
+        date.setDate(date.getDate() - weeksBack * 7);
+        return date;
+    }, [today, weeksBack]);
     const [chartData, setChartData] = useState<any[]>([]);
     const [chartConfig, setChartConfig] = useState<ChartConfig>({});
     const [currentDateWindows, setCurrentDateWindows] = useState<string>("");
@@ -42,11 +49,11 @@ export function RestrictedPerDayChart({ counters }: RestrictedPerDayChartProps) 
     }, [selectedDay, historicalRestrictedTimePerDay]);
 
     const moveBackwards = () => {
-        setSelectedDay(new Date(selectedDay.getTime() - 7 * 24 * 60 * 60 * 1000));
+        setWeeksBack(weeksBack + 1);
     }
 
     const moveForward = () => {
-        setSelectedDay(new Date(selectedDay.getTime() + 7 * 24 * 60 * 60 * 1000));
+        setWeeksBack(weeksBack - 1);
     }
 
     const calculateChartData = () => {
@@ -95,7 +102,7 @@ export function RestrictedPerDayChart({ counters }: RestrictedPerDayChartProps) 
         let chartData: any = [];
         let encounteredMonday = false;
         chartData = last7Days.reverse().map((date) => {
-            const dayOfWeek = new Date(date).getDay();
+            const dayOfWeek = new Date(`${date}T00:00:00`).getDay();
 
             if (dayOfWeek === 0) {
                 encounteredMonday = true;
@@ -103,9 +110,9 @@ export function RestrictedPerDayChart({ counters }: RestrictedPerDayChartProps) 
             const isRecent = !encounteredMonday;
 
             const data: Record<string, number | string> = {
-                day: isRecent && selectedDay.toDateString() === new Date().toDateString()
-                    ? new Date(date).toLocaleDateString('en-CA', { weekday: 'long' })
-                    : new Date(date).toLocaleDateString('en-CA', { month: 'long', day: 'numeric', year: 'numeric' })
+                day: isRecent && weeksBack === 0
+                    ? new Date(`${date}T00:00:00`).toLocaleDateString('en-CA', { weekday: 'long' })
+                    : new Date(`${date}T00:00:00`).toLocaleDateString('en-CA', { month: 'long', day: 'numeric', year: 'numeric' })
             };
             let othersTotal = 0;
 
@@ -152,7 +159,7 @@ export function RestrictedPerDayChart({ counters }: RestrictedPerDayChartProps) 
                 </div>
                 <div>
                     <Button className="mr-1" onClick={moveBackwards}> <ChevronLeft className='w-5 h-5' /> </Button>
-                    <Button disabled={selectedDay.toDateString() === new Date().toDateString()} onClick={moveForward} > <ChevronRight className='w-5 h-5' /> </Button>
+                    <Button disabled={weeksBack === 0} onClick={moveForward} > <ChevronRight className='w-5 h-5' /> </Button>
                 </div>
             </CardHeader>
             <CardContent>

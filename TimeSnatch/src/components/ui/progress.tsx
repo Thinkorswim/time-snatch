@@ -10,12 +10,11 @@ const Progress = React.forwardRef<
   React.ComponentPropsWithoutRef<typeof ProgressPrimitive.Root> & {
     blockedWebsite: BlockedWebsiteRecord | null;
     usedToday: number;
+    dayOfTheWeek: number;
     paused?: boolean;
   }
->(({ className, blockedWebsite, usedToday, paused = false, ...props }, ref) => {
+>(({ className, blockedWebsite, usedToday, dayOfTheWeek, paused = false, ...props }, ref) => {
   useLocale();
-
-  const dayOfTheWeek = (new Date().getDay() + 6) % 7;
 
   const progressPercentage = React.useMemo(() => {
     if (!blockedWebsite) return 0;

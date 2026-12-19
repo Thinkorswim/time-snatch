@@ -102,6 +102,8 @@ options:
     countUnfocusedWindowsTooltip: "Time keeps counting in every open window, even while you use another one. Handy with two screens. Minimized windows don't count."
     blockWithOverlay: "Overlay Instead of Redirect"
     blockWithOverlayTooltip: "Covers a blocked page right where it is instead of sending you to another one, so you don't lose your place. Websites with a custom redirect still redirect. Your browser will ask for access to websites."
+    resetTime: "Daily Reset Time"
+    resetTimeTooltip: "When your daily time starts over. A change counts from the next day. Scheduled blocks keep following the clock."
     badgeDisplayFormat: "Badge Display Format"
     badgeDisplayFormatTooltip: 'Choose how time is displayed in the browser badge. Minutes format shows "25m" while seconds format shows "25:00".'
     badgeMinutes: "Minutes"

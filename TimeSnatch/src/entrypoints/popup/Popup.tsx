@@ -17,7 +17,8 @@ import {
   type CounterRecord,
 } from '@/lib/sync';
 import { hasApiPermission } from '@/lib/permissions';
-import { totalForTarget, todayDateStr } from '@/lib/counters';
+import { totalForTarget } from '@/lib/counters';
+import { useCurrentDay } from '@/hooks/use-current-day';
 import { t, useLocale } from '@/lib/i18n';
 
 function Popup() {
@@ -31,7 +32,7 @@ function Popup() {
   const [activeTab, setActiveTab] = useState('blockedWebsites');
   const [extensionsPlusUser, setIsProUser] = useState(false);
 
-  const today = todayDateStr();
+  const { key: today, weekday: dayOfTheWeek } = useCurrentDay();
 
   const openStatisticsPage = () => {
     const url = browser.runtime.getURL('/options.html?section=statistics');
@@ -171,6 +172,7 @@ function Popup() {
                       key={record.website}
                       blockedWebsite={record}
                       usedToday={usedToday}
+                      dayOfTheWeek={dayOfTheWeek}
                       paused={isPaused(record.website, extensionsPlusUser)}
                       className={`w-[90%] mx-auto mb-2 font-medium ${index === 0 && record.website === highlightedWebsite ? 'border-2 border-chart-3' : ''}`}
                     />
@@ -199,6 +201,7 @@ function Popup() {
                           globalTimeBudget={budget}
                           website={website}
                           usedToday={usedToday}
+                          dayOfTheWeek={dayOfTheWeek}
                           paused={isPaused(website, extensionsPlusUser)}
                           className={`w-[90%] mx-auto mb-2 font-medium`}
                         />

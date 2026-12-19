@@ -11,12 +11,11 @@ const ProgressGlobal = React.forwardRef<
     globalTimeBudget: GroupBudgetRecord | null;
     website: string;
     usedToday: number;
+    dayOfTheWeek: number;
     paused?: boolean;
   }
->(({ className, globalTimeBudget, website, usedToday, paused = false, ...props }, ref) => {
+>(({ className, globalTimeBudget, website, usedToday, dayOfTheWeek, paused = false, ...props }, ref) => {
   useLocale();
-
-  const dayOfTheWeek = (new Date().getDay() + 6) % 7;
 
   const progressPercentage = React.useMemo(() => {
     if (!website || !globalTimeBudget) return 0;

@@ -98,6 +98,8 @@ options:
     countUnfocusedWindowsTooltip: "Die Zeit läuft in jedem offenen Fenster weiter, auch wenn du gerade ein anderes nutzt. Praktisch bei zwei Bildschirmen. Minimierte Fenster zählen nicht."
     blockWithOverlay: "Überdecken statt weiterleiten"
     blockWithOverlayTooltip: "Überdeckt eine blockierte Seite an Ort und Stelle, statt dich weiterzuleiten, damit du deine Stelle nicht verlierst. Websites mit eigener Weiterleitung leiten weiterhin weiter. Dein Browser fragt nach Zugriff auf Websites."
+    resetTime: "Tägliche Zurücksetzung"
+    resetTimeTooltip: "Wann deine tägliche Zeit von vorn beginnt. Eine Änderung gilt ab dem nächsten Tag. Geplante Blockierungen richten sich weiter nach der Uhr."
     badgeDisplayFormat: "Badge-Anzeigeformat"
     badgeDisplayFormatTooltip: "Wähle, wie die Zeit im Browser-Badge angezeigt wird. Das Minutenformat zeigt \"25m\", das Sekundenformat zeigt \"25:00\"."
     badgeMinutes: "Minuten"

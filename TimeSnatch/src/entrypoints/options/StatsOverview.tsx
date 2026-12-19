@@ -36,6 +36,7 @@ type AggregateResult = {
 
 type StatsOverviewProps = {
   counters: CounterRecord[]
+  today: Date
 }
 
 const PERIOD_KEYS: PeriodKey[] = [
@@ -85,8 +86,8 @@ const getPeriodRange = (
   historicalBlockedPerDay: Record<string, Record<string, number>>,
   customStart: string,
   customEnd: string,
+  today: Date,
 ): { start: string; end: string } => {
-  const today = new Date()
   const todayStr = toDateStr(today)
 
   switch (period) {
@@ -198,12 +199,11 @@ const computePeriodStats = (
   return { totalBlocked, totalRestricted, websiteMap }
 }
 
-export function StatsOverview({ counters }: StatsOverviewProps) {
+export function StatsOverview({ counters, today }: StatsOverviewProps) {
   useLocale()
   // Derive the per-day-per-website maps by summing CounterRecord rows across all devices.
   const historicalRestrictedTimePerDay = totalsByDayForKind(counters, "restricted_time")
   const historicalBlockedPerDay = totalsByDayForKind(counters, "blocked_count")
-  const today = new Date()
   const todayDate = toDateStr(today)
   const todayLabel = today.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })
 
@@ -232,6 +232,7 @@ export function StatsOverview({ counters }: StatsOverviewProps) {
     historicalBlockedPerDay,
     appliedStart,
     appliedEnd,
+    today,
   )
   const periodStats = computePeriodStats(historicalRestrictedTimePerDay, historicalBlockedPerDay, start, end)
   const periodWebsites = Object.entries(periodStats.websiteMap).sort(

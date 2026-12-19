@@ -98,6 +98,8 @@ options:
     countUnfocusedWindowsTooltip: "De tijd loopt door in elk geopend venster, ook terwijl je een ander gebruikt. Handig met twee schermen. Geminimaliseerde vensters tellen niet mee."
     blockWithOverlay: "Afdekken in plaats van omleiden"
     blockWithOverlayTooltip: "Dekt een geblokkeerde pagina ter plekke af in plaats van je naar een andere te sturen, zodat je niet kwijtraakt waar je was. Sites met een aangepaste omleiding leiden nog steeds om. Je browser vraagt om toegang tot websites."
+    resetTime: "Dagelijkse resettijd"
+    resetTimeTooltip: "Wanneer je dagelijkse tijd opnieuw begint. Een wijziging geldt vanaf de volgende dag. Geplande blokkades blijven de klok volgen."
     badgeDisplayFormat: "Badge-weergaveformaat"
     badgeDisplayFormatTooltip: "Kies hoe de tijd wordt weergegeven in de browserbadge. Minutenformaat toont \"25m\", secondenformaat toont \"25:00\"."
     badgeMinutes: "Minuten"

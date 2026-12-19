@@ -98,6 +98,8 @@ options:
     countUnfocusedWindowsTooltip: "Le temps continue de compter dans chaque fenêtre ouverte, même si vous en utilisez une autre. Pratique avec deux écrans. Les fenêtres réduites ne comptent pas."
     blockWithOverlay: "Recouvrir au lieu de rediriger"
     blockWithOverlayTooltip: "Recouvre la page bloquée sur place au lieu de vous envoyer vers une autre, pour que vous ne perdiez pas votre place. Les sites avec une redirection personnalisée redirigent toujours. Votre navigateur demandera l'accès aux sites web."
+    resetTime: "Heure de réinitialisation"
+    resetTimeTooltip: "Le moment où votre temps quotidien repart de zéro. Un changement s'applique dès le jour suivant. Les blocages programmés suivent toujours l'heure réelle."
     badgeDisplayFormat: "Format d'affichage du badge"
     badgeDisplayFormatTooltip: "Choisissez comment le temps est affiché dans le badge du navigateur. Le format minutes affiche \"25m\" tandis que le format secondes affiche \"25:00\"."
     badgeMinutes: "Minutes"

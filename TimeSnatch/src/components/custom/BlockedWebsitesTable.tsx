@@ -1,7 +1,8 @@
 import { scheduledBlockDisplay, timeDisplayFormat } from "@/lib/utils"
 import { t, useLocale, weekdaysShort } from "@/lib/i18n"
 import type { BlockedWebsiteRecord, CounterRecord } from '@/lib/sync';
-import { totalForTarget, todayDateStr } from '@/lib/counters';
+import { totalForTarget } from '@/lib/counters';
+import type { CurrentDay } from '@/lib/day';
 import {
     Table,
     TableBody,
@@ -16,6 +17,7 @@ import { WebsiteName } from "@/components/custom/WebsiteName";
 type BlockedWebsitesTableProps = {
     blockedWebsites: BlockedWebsiteRecord[];
     counters: CounterRecord[];
+    day: CurrentDay;
     deleteBlockedWebsite: (websiteName: string) => void;
     editBlockedWebsite: (websiteName: string) => void;
     hasPlus: boolean;
@@ -25,6 +27,7 @@ type BlockedWebsitesTableProps = {
 export const BlockedWebsitesTable: React.FC<BlockedWebsitesTableProps> = ({
     blockedWebsites,
     counters,
+    day,
     deleteBlockedWebsite,
     editBlockedWebsite,
     hasPlus,
@@ -32,8 +35,7 @@ export const BlockedWebsitesTable: React.FC<BlockedWebsitesTableProps> = ({
 }) => {
     useLocale();
     const dayShort = weekdaysShort();
-    const dayOfTheWeek = (new Date().getDay() + 6) % 7;
-    const today = todayDateStr();
+    const { key: today, weekday: dayOfTheWeek } = day;
 
     // Shared per-row computation used by both the desktop table and mobile cards.
     const computeRow = (website: BlockedWebsiteRecord) => {

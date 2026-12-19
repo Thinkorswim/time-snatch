@@ -98,6 +98,8 @@ options:
     countUnfocusedWindowsTooltip: "別のウィンドウを使用中でも、開いているすべてのウィンドウで時間を計測し続けます。2 画面での利用に便利です。最小化したウィンドウは計測されません。"
     blockWithOverlay: "リダイレクトせずに覆い隠す"
     blockWithOverlayTooltip: "別のページに移動せず、ブロックしたページをその場で覆い隠すので、見ていた場所を失いません。カスタムリダイレクトを設定したサイトは引き続きリダイレクトされます。ブラウザがサイトへのアクセス許可を求めます。"
+    resetTime: "毎日のリセット時刻"
+    resetTimeTooltip: "1 日の利用時間が最初に戻る時刻です。変更は次の日から適用されます。スケジュールブロックは引き続き実際の時刻に従います。"
     badgeDisplayFormat: "バッジ表示形式"
     badgeDisplayFormatTooltip: "ブラウザバッジでの時間の表示方法を選択します。分形式は「25m」、秒形式は「25:00」と表示されます。"
     badgeMinutes: "分"

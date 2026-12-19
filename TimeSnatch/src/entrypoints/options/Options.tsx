@@ -33,11 +33,14 @@ import {
   type CounterRecord,
 } from "@/lib/sync";
 import { requestApiPermission } from "@/lib/permissions";
-import { totalForTarget, todayDateStr } from "@/lib/counters";
+import { totalForTarget } from "@/lib/counters";
+import { changeResetTime, type DaySettings, type ResetTime } from "@/lib/day";
+import { useCurrentDay } from "@/hooks/use-current-day";
 import { User } from "@/models/User.ts";
 import { Switch } from "@/components/ui/switch";
 import { PlusBadge } from "@/components/custom/PlusBadge";
 import { PausedBadge } from "@/components/custom/PausedBadge";
+import { ResetTimeField } from "@/components/custom/ResetTimeField";
 import { hasOverlayPermission, requestOverlayPermission } from "@/lib/overlay";
 import { BadgeDisplayFormat, DEFAULT_BADGE_DISPLAY_FORMAT } from "@/models/BadgeDisplayFormat";
 import {
@@ -108,6 +111,7 @@ function Options() {
   const [countUnfocusedWindows, setCountUnfocusedWindows] = useState(false);
   const [blockWithOverlay, setBlockWithOverlay] = useState(false);
   const [canUseOverlay, setCanUseOverlay] = useState(false);
+  const [resetTime, setResetTime] = useState<ResetTime | null>(null);
   const [syncStatus, setSyncStatus] = useState<SyncStatus>(getSyncStatus());
   const [user, setUser] = useState<User>(new User());
 
@@ -159,6 +163,7 @@ function Options() {
           setBadgeDisplayFormat(newSettings.badgeDisplayFormat ?? DEFAULT_BADGE_DISPLAY_FORMAT);
           setCountUnfocusedWindows(newSettings.countUnfocusedWindows === true);
           setBlockWithOverlay(newSettings.blockWithOverlay === true);
+          setResetTime(newSettings.resetTime ?? null);
         }
       }
     };
@@ -207,6 +212,7 @@ function Options() {
         if (data.settings.password) setRequirePassword(true);
         setCountUnfocusedWindows(data.settings.countUnfocusedWindows === true);
         setBlockWithOverlay(data.settings.blockWithOverlay === true);
+        setResetTime(data.settings.resetTime ?? null);
       }
     });
   }, []);
@@ -397,6 +403,22 @@ function Options() {
     }
   };
 
+  const saveResetTime = async (minutes: number) => {
+    const data = (await browser.storage.local.get(['settings', 'user'])) as DaySettings;
+    const changed = changeResetTime(data, minutes);
+    setResetTime(changed);
+    await saveSetting('resetTime', changed);
+  };
+
+  const handleResetTimeChange = (minutes: number) => {
+    if (requirePassword) {
+      setPasswordAction({ function: saveResetTime, params: [minutes] });
+      setIsPasswordEntryDialogOpen(true);
+    } else {
+      saveResetTime(minutes);
+    }
+  };
+
   const handleBlockWithOverlayChange = async (enabled: boolean) => {
     if (!user.extensionsPlus) {
       openPlusTab();
@@ -471,8 +493,8 @@ function Options() {
     }
   };
 
-  const dayOfTheWeek = (new Date().getDay() + 6) % 7;
-  const today = todayDateStr();
+  const day = useCurrentDay();
+  const { key: today, weekday: dayOfTheWeek } = day;
 
   return (
     <>
@@ -538,6 +560,7 @@ function Options() {
                 <BlockedWebsitesTable
                   blockedWebsites={visibleBlockedWebsites}
                   counters={counters}
+                  day={day}
                   deleteBlockedWebsite={handleDeleteBlockedWebsite}
                   editBlockedWebsite={handleEditBlockedWebsite}
                   hasPlus={user.extensionsPlus}
@@ -810,13 +833,13 @@ function Options() {
             <TabsContent value="statistics">
               <div className='mt-10 mb-5'>
                 <div className='text-3xl font-bold w-full text-muted-foreground'>{t('options.statistics.title')}</div>
-                <StatsOverview counters={counters} />
+                <StatsOverview counters={counters} today={day.date} />
                 <div className='mt-8 bg-muted/50 p-5 rounded-xl'>
                   <div className='mb-5'>
-                    <RestrictedPerDayChart counters={counters} />
+                    <RestrictedPerDayChart counters={counters} today={day.date} />
                   </div>
                   <div>
-                    <BlockedPerDayChart counters={counters} />
+                    <BlockedPerDayChart counters={counters} today={day.date} />
                   </div>
                 </div>
               </div>
@@ -949,6 +972,13 @@ function Options() {
                       onCheckedChange={handleBlockWithOverlayChange}
                     />
                   </div>
+
+                  <ResetTimeField
+                    minutes={resetTime?.minutes ?? 0}
+                    hasPlus={user.extensionsPlus}
+                    onChange={handleResetTimeChange}
+                    onUpgrade={openPlusTab}
+                  />
                 </div>
 
                 <div className='mt-4 bg-muted/50 p-5 rounded-xl'>
