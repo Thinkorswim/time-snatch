@@ -5,15 +5,13 @@ import { useTypewriter } from 'react-simple-typewriter'
 import { ArrowLeft } from 'lucide-react';
 import { t, useLocale, useEnsureLocaleLoaded } from '@/lib/i18n';
 import { goBack } from '@/lib/leavePage';
+import { DEFAULT_QUOTE, pickQuote } from '@/lib/randomQuote';
 
 function Inspiration() {
   useLocale();
   useEnsureLocaleLoaded();
 
-  const [selectedQuote, setSelectedQuote] = useState({
-    quote: 'You cannot escape the responsibility of tomorrow by evading it today.',
-    author: "Abraham Lincoln"
-  });
+  const [selectedQuote, setSelectedQuote] = useState(DEFAULT_QUOTE);
   const [showAuthor, setShowAuthor] = useState(false);
   const [reason, setReason] = useState('');
 
@@ -21,15 +19,7 @@ function Inspiration() {
     const params = new URLSearchParams(window.location.search);
     setReason(params.get('reason') || '');
 
-    browser.storage.local.get(['quotes']).then((data) => {
-      const all = Array.isArray(data.quotes) ? data.quotes : [];
-      const visible = all.filter((q: any) => q && !q.deletedAt && typeof q.quote === 'string');
-      if (visible.length > 0) {
-        const randomIndex = Math.floor(Math.random() * visible.length);
-        const pick = visible[randomIndex];
-        setSelectedQuote({ quote: pick.quote, author: pick.author ?? '' });
-      }
-    });
+    pickQuote().then(setSelectedQuote);
   }, []);
 
 

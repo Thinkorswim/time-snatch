@@ -38,6 +38,7 @@ import { User } from "@/models/User.ts";
 import { Switch } from "@/components/ui/switch";
 import { PlusBadge } from "@/components/custom/PlusBadge";
 import { PausedBadge } from "@/components/custom/PausedBadge";
+import { hasOverlayPermission, requestOverlayPermission } from "@/lib/overlay";
 import { BadgeDisplayFormat, DEFAULT_BADGE_DISPLAY_FORMAT } from "@/models/BadgeDisplayFormat";
 import {
   Card,
@@ -105,6 +106,8 @@ function Options() {
 
   const [badgeDisplayFormat, setBadgeDisplayFormat] = useState<BadgeDisplayFormat>(DEFAULT_BADGE_DISPLAY_FORMAT);
   const [countUnfocusedWindows, setCountUnfocusedWindows] = useState(false);
+  const [blockWithOverlay, setBlockWithOverlay] = useState(false);
+  const [canUseOverlay, setCanUseOverlay] = useState(false);
   const [syncStatus, setSyncStatus] = useState<SyncStatus>(getSyncStatus());
   const [user, setUser] = useState<User>(new User());
 
@@ -155,6 +158,7 @@ function Options() {
           setRequirePassword(!!newSettings.password);
           setBadgeDisplayFormat(newSettings.badgeDisplayFormat ?? DEFAULT_BADGE_DISPLAY_FORMAT);
           setCountUnfocusedWindows(newSettings.countUnfocusedWindows === true);
+          setBlockWithOverlay(newSettings.blockWithOverlay === true);
         }
       }
     };
@@ -202,8 +206,21 @@ function Options() {
         if (data.settings.badgeDisplayFormat) setBadgeDisplayFormat(data.settings.badgeDisplayFormat);
         if (data.settings.password) setRequirePassword(true);
         setCountUnfocusedWindows(data.settings.countUnfocusedWindows === true);
+        setBlockWithOverlay(data.settings.blockWithOverlay === true);
       }
     });
+  }, []);
+
+  // Every browser has to allow the overlay for itself, also when the setting is synced.
+  useEffect(() => {
+    const check = () => { hasOverlayPermission().then(setCanUseOverlay); };
+    check();
+    browser.permissions.onAdded?.addListener(check);
+    browser.permissions.onRemoved?.addListener(check);
+    return () => {
+      browser.permissions.onAdded?.removeListener(check);
+      browser.permissions.onRemoved?.removeListener(check);
+    };
   }, []);
 
   // Blocked websites
@@ -347,28 +364,25 @@ function Options() {
 
   // Settings
 
-  const handleBadgeDisplayFormatChange = async (format: BadgeDisplayFormat) => {
-    setBadgeDisplayFormat(format);
+  const saveSetting = async (field: string, value: unknown) => {
     const result = (await browser.storage.local.get('settings')) as { settings?: Record<string, any> };
     const settings = {
       ...(result.settings ?? {}),
-      badgeDisplayFormat: format,
-      badgeDisplayFormatUpdatedAt: new Date().toISOString(),
+      [field]: value,
+      [`${field}UpdatedAt`]: new Date().toISOString(),
     };
     await browser.storage.local.set({ settings });
     syncSettingsBg();
   };
 
-  const saveCountUnfocusedWindows = async (enabled: boolean) => {
+  const handleBadgeDisplayFormatChange = (format: BadgeDisplayFormat) => {
+    setBadgeDisplayFormat(format);
+    return saveSetting('badgeDisplayFormat', format);
+  };
+
+  const saveCountUnfocusedWindows = (enabled: boolean) => {
     setCountUnfocusedWindows(enabled);
-    const result = (await browser.storage.local.get('settings')) as { settings?: Record<string, any> };
-    const settings = {
-      ...(result.settings ?? {}),
-      countUnfocusedWindows: enabled,
-      countUnfocusedWindowsUpdatedAt: new Date().toISOString(),
-    };
-    await browser.storage.local.set({ settings });
-    syncSettingsBg();
+    return saveSetting('countUnfocusedWindows', enabled);
   };
 
   const handleCountUnfocusedWindowsChange = (enabled: boolean) => {
@@ -381,6 +395,18 @@ function Options() {
     } else {
       saveCountUnfocusedWindows(enabled);
     }
+  };
+
+  const handleBlockWithOverlayChange = async (enabled: boolean) => {
+    if (!user.extensionsPlus) {
+      openPlusTab();
+      return;
+    }
+    // The browser only asks right after the click, so this comes first.
+    if (enabled && !(await requestOverlayPermission())) return;
+    if (enabled) setCanUseOverlay(true);
+    setBlockWithOverlay(enabled);
+    await saveSetting('blockWithOverlay', enabled);
   };
 
   // ─── Password gate ─────────────────────────────────────────────────────
@@ -898,6 +924,31 @@ function Options() {
                       />
                     </div>
                   )}
+
+                  <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+                    <div className="flex items-center">
+                      <Label htmlFor="blockWithOverlay" className='text-base'>{t('options.settings.blockWithOverlay')}</Label>
+                      <PlusBadge />
+                      <TooltipProvider>
+                        <Tooltip delayDuration={0}>
+                          <TooltipTrigger asChild>
+                            <button className="flex items-center justify-center ml-2 rounded-full">
+                              <Info className="w-4 h-4 text-chart-5" />
+                            </button>
+                          </TooltipTrigger>
+                          <TooltipContent className="bg-primary text-foreground p-2 rounded max-w-[min(20rem,90vw)]">
+                            {t('options.settings.blockWithOverlayTooltip')}
+                          </TooltipContent>
+                        </Tooltip>
+                      </TooltipProvider>
+                    </div>
+                    <Switch
+                      id="blockWithOverlay"
+                      className='data-[state=unchecked]:bg-background'
+                      checked={blockWithOverlay && canUseOverlay && user.extensionsPlus}
+                      onCheckedChange={handleBlockWithOverlayChange}
+                    />
+                  </div>
                 </div>
 
                 <div className='mt-4 bg-muted/50 p-5 rounded-xl'>

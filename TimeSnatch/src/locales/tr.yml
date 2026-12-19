@@ -96,6 +96,8 @@ options:
     title: "Ayarlar"
     countUnfocusedWindows: "Odakta olmayan pencerelerde de süreyi say"
     countUnfocusedWindowsTooltip: "Başka bir pencereyi kullanırken bile süre tüm açık pencerelerde işlemeye devam eder. İki ekranla kullanışlıdır. Simge durumuna küçültülmüş pencereler sayılmaz."
+    blockWithOverlay: "Yönlendirmek yerine kapla"
+    blockWithOverlayTooltip: "Engellenen sayfayı sizi başka bir sayfaya göndermek yerine olduğu yerde kaplar, böylece kaldığınız yeri kaybetmezsiniz. Özel yönlendirmesi olan siteler yönlendirmeye devam eder. Tarayıcınız web sitelerine erişim izni isteyecek."
     badgeDisplayFormat: "Rozet görüntü biçimi"
     badgeDisplayFormatTooltip: "Tarayıcı rozetinde zamanın nasıl gösterileceğini seçin. Dakika biçimi \"25m\", saniye biçimi ise \"25:00\" gösterir."
     badgeMinutes: "Dakika"

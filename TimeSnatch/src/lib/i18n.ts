@@ -72,7 +72,8 @@ async function applyStoredLocale() {
   notify();
 }
 
-void applyStoredLocale();
+// The background waits for this, as it has no interface that updates later.
+export const localeReady = applyStoredLocale().catch(() => {});
 browser.storage.local.onChanged.addListener((changes) => {
   if (STORAGE_KEY in changes) void applyStoredLocale();
 });

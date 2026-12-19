@@ -9,6 +9,8 @@ import {
 import { addSecond, incrementCounter, totalForTarget, todayDateStr } from "@/lib/counters";
 import { runLocalMigration, seedFreshInstall } from "@/lib/migrate";
 import { createBlockNavigation } from "@/lib/blockNavigation";
+import { OVERLAY_GO_BACK, createOverlays, hasOverlayPermission, type OverlayGoBackMessage, type OverlayResult } from "@/lib/overlay";
+import { closeTab } from "@/lib/leavePage";
 import { isAllowedPage, isPattern, matchesWebsite, websiteApplies } from "@/lib/patterns";
 import { WAIT_FINISHED, clampWaitSeconds, createVisits, type WaitFinishedMessage } from "@/lib/waits";
 import type { BadgeDisplayFormat } from "@/models/BadgeDisplayFormat";
@@ -21,7 +23,7 @@ interface StoredData {
     blockedWebsites?: BlockedWebsiteRecord[];
     groupBudgets?: GroupBudgetRecord[];
     counters?: CounterRecord[];
-    settings?: { badgeDisplayFormat?: BadgeDisplayFormat; countUnfocusedWindows?: boolean };
+    settings?: { badgeDisplayFormat?: BadgeDisplayFormat; countUnfocusedWindows?: boolean; blockWithOverlay?: boolean };
     user?: { extensionsPlus?: boolean };
 }
 
@@ -55,6 +57,7 @@ export default defineBackground(() => {
         };
         const onTick = () => {
             scheduleTick();
+            recheckCoveredEveryMinute();
             if (countsUnfocusedWindows) {
                 countOpenWindows().catch(() => {});
                 return;
@@ -90,13 +93,18 @@ export default defineBackground(() => {
 
     loadCountsUnfocusedWindows().catch(() => {});
     browser.storage.onChanged.addListener((changes, area) => {
-        if (area === 'local' && (changes.settings || changes.user)) {
+        if (area !== 'local') return;
+        if (changes.settings || changes.user) {
             loadCountsUnfocusedWindows().catch(() => {});
+        }
+        if (changes.settings || changes.user || changes.blockedWebsites || changes.groupBudgets) {
+            recheckCovered();
         }
     });
 
     const blockNavigation = createBlockNavigation();
     const visits = createVisits();
+    const overlays = createOverlays();
 
     browser.tabs.onCreated.addListener((tab) => visits.onTabCreated(tab));
 
@@ -112,7 +120,31 @@ export default defineBackground(() => {
         return true;
     });
 
+    browser.runtime.onMessage.addListener((message: OverlayGoBackMessage, sender) => {
+        const tab = sender.tab;
+        if (message?.type !== OVERLAY_GO_BACK || tab?.id === undefined) return;
+        goBackFromOverlay(tab, message.hasHistory).catch(() => {});
+    });
+
+    const goBackFromOverlay = async (tab: chrome.tabs.Tab, hasHistory: boolean) => {
+        if (!hasHistory) return closeTab(tab);
+        const url = (await browser.tabs.get(tab.id!)).url;
+        blockNavigation.onGoBack(tab.id!);
+        try {
+            await browser.tabs.goBack(tab.id!);
+        } catch {
+            // The blocked page was the first one in this tab.
+            return closeTab(tab);
+        }
+        // Firefox doesn't say when there is nothing to go back to.
+        setTimeout(async () => {
+            const latest = await browser.tabs.get(tab.id!).catch(() => null);
+            if (latest?.url === url && latest?.status === 'complete' && overlays.isCovered(latest)) closeTab(latest);
+        }, 1500);
+    };
+
     browser.tabs.onUpdated.addListener((tabId, changedInfo, tab) => {
+        if (changedInfo.url || changedInfo.status) overlays.onPageChanged(tabId);
         const mayStepOver = changedInfo.url ? blockNavigation.onUrlChange(tabId, changedInfo.url) : false;
         if (changedInfo.url) visits.onPageOpened(tabId);
         if (tab.active && tab.url) {
@@ -125,6 +157,7 @@ export default defineBackground(() => {
     browser.tabs.onRemoved.addListener((tabId) => {
         blockNavigation.onRemoved(tabId);
         visits.onRemoved(tabId);
+        overlays.onRemoved(tabId);
     });
 
     browser.tabs.onActivated.addListener((activeInfo) => {
@@ -218,7 +251,40 @@ export default defineBackground(() => {
 
     const evaluateUrlBlockStatus = async (tab: chrome.tabs.Tab, generation: number) => {
         const blocked = await blockIfNeeded(tab, generation);
-        if (blocked === false) blockNavigation.onAllowed(tab.id!, tab.url!);
+        if (blocked === false) onAllowed(tab);
+    };
+
+    const onAllowed = (tab: chrome.tabs.Tab) => {
+        blockNavigation.onAllowed(tab.id!, tab.url!);
+        overlays.uncover(tab).catch(() => {});
+    };
+
+    // Covered pages open up again when a scheduled block or the day ends, or when the
+    // user changes something. Other tabs are checked once they are opened.
+    const recheckCovered = async () => {
+        const data = await readStoredData();
+        for (const tabId of overlays.tabIds()) {
+            const tab = await browser.tabs.get(tabId).catch(() => null);
+            if (!tab?.active || !tab.url) continue;
+
+            overlays.onPageChanged(tabId);
+            const page = findRules(tab, data);
+            if (page && blockIfOverLimit(page, data)) continue;
+            onAllowed(tab);
+
+            const window = await browser.windows?.get(tab.windowId).catch(() => null);
+            if (window && !window.focused) continue;
+            stopCurrentBlocking();
+            debounceCheckUrlBlockStatus(tab, 0);
+        }
+    };
+
+    let lastRecheck = new Date().getMinutes();
+    const recheckCoveredEveryMinute = () => {
+        const minute = new Date().getMinutes();
+        if (minute === lastRecheck) return;
+        lastRecheck = minute;
+        recheckCovered();
     };
 
     const readStoredData = async () =>
@@ -254,7 +320,8 @@ export default defineBackground(() => {
     };
 
     // Blocks the page when it is in a scheduled block or out of time.
-    const blockIfOverLimit = ({ tab, websites, groupBudgets }: LimitedPage, counters: CounterRecord[]): boolean => {
+    const blockIfOverLimit = ({ tab, websites, groupBudgets }: LimitedPage, data: StoredData): boolean => {
+        const counters = data.counters ?? [];
         const currentTabUrl = extractHostnameAndDomain(tab.url!)!;
         const today = todayDateStr();
         // Day-of-week: Monday=0 ... Sunday=6 (matches existing `timeAllowed` keys).
@@ -262,7 +329,7 @@ export default defineBackground(() => {
 
         for (const blockedWebsite of websites) {
             // Scheduled blocks override time limits.
-            if (checkScheduledBlock(blockedWebsite, tab)) {
+            if (checkScheduledBlock(blockedWebsite, tab, data)) {
                 return true;
             }
 
@@ -273,7 +340,7 @@ export default defineBackground(() => {
             // True total = sum across all this user's devices for today.
             const websiteUsed = totalForTarget(counters, today, 'website_time', blockedWebsite.website);
             if (websiteUsed >= websiteAllowed) {
-                redirectToUrl(blockedWebsite, tab, currentTabUrl, "Time limit reached on " + blockedWebsite.website);
+                redirectToUrl(blockedWebsite, tab, currentTabUrl, "Time limit reached on " + blockedWebsite.website, data);
                 return true;
             }
         }
@@ -281,12 +348,12 @@ export default defineBackground(() => {
         for (const groupBudget of groupBudgets) {
             const groupAllowed = groupBudget.timeAllowed[String(dayOfTheWeek)];
             if (groupAllowed === -1) continue;
-            if (checkScheduledBlock(groupBudget, tab)) {
+            if (checkScheduledBlock(groupBudget, tab, data)) {
                 return true;
             }
             const groupUsed = totalForTarget(counters, today, 'group_time', groupBudget.id);
             if (groupUsed >= groupAllowed) {
-                redirectToUrl(groupBudget, tab, "Group Budget", "Time limit reached on Group Budget (" + currentTabUrl + ")");
+                redirectToUrl(groupBudget, tab, "Group Budget", "Time limit reached on Group Budget (" + currentTabUrl + ")", data);
                 return true;
             }
         }
@@ -305,6 +372,7 @@ export default defineBackground(() => {
     setTimeout(() => {
         Promise.all([browser.tabs.query({}), readStoredData()]).then(([tabs, data]) => {
             for (const tab of tabs) {
+                overlays.onStartup(tab);
                 const page = tab.url ? findRules(tab, data) : null;
                 if (page) visits.onStartup(tab.id!, ruleIds(page));
             }
@@ -343,7 +411,7 @@ export default defineBackground(() => {
         if (generation !== trackingGeneration) return null;
 
         const page = findRules(tab, data);
-        if (page && blockIfOverLimit(page, data.counters ?? [])) return true;
+        if (page && blockIfOverLimit(page, data)) return true;
         if (waitIfNeeded(tab, page, data)) return true;
         if (!page) return false;
 
@@ -376,9 +444,9 @@ export default defineBackground(() => {
             for (const tab of tabs) {
                 if (!tab.url || minimized.has(tab.windowId)) continue;
                 const page = findRules(tab, data);
-                if (page && blockIfOverLimit(page, data.counters ?? [])) continue;
+                if (page && blockIfOverLimit(page, data)) continue;
                 if (waitIfNeeded(tab, page, data)) continue;
-                blockNavigation.onAllowed(tab.id!, tab.url);
+                onAllowed(tab);
                 if (page) pages.push(page);
                 else setBadge(null, tab.id);
             }
@@ -445,20 +513,20 @@ export default defineBackground(() => {
         maybeFlushCounters();
 
         // Re-read totals for the limit check and badge display.
-        const { counters = [], settings } = (await browser.storage.local.get(['counters', 'settings'])) as StoredData;
+        const data = await readStoredData();
         // The user has already moved on; the next check takes it from here.
         if (!countsUnfocusedWindows && generation !== trackingGeneration) return;
 
         for (const page of pages) {
-            if (blockIfOverLimit(page, counters)) {
+            if (blockIfOverLimit(page, data)) {
                 if (activeBlockTimer) { clearInterval(activeBlockTimer); activeBlockTimer = null; }
             } else {
-                showTimeLeft(page, counters, settings?.badgeDisplayFormat);
+                showTimeLeft(page, data.counters ?? [], data.settings?.badgeDisplayFormat);
             }
         }
     };
 
-    const checkScheduledBlock = (rule: BlockRule, tab: chrome.tabs.Tab): boolean => {
+    const checkScheduledBlock = (rule: BlockRule, tab: chrome.tabs.Tab, data: StoredData): boolean => {
         const currentTime = new Date();
         const dayOfTheWeek = (currentTime.getDay() + 6) % 7;
         const currentTimestamp = currentTime.getHours() * 60 + currentTime.getMinutes();
@@ -469,7 +537,7 @@ export default defineBackground(() => {
             if (isWithinScheduledBlock(range, currentTimestamp)) {
                 const currentUrl = extractHostnameAndDomain(tab.url!)!;
                 const blockedBy = 'websites' in rule ? "Group Budget (" + currentUrl + ")" : rule.website;
-                redirectToUrl(rule, tab, currentUrl, "Scheduled block between " + scheduledBlockDisplay(range) + " on " + blockedBy);
+                redirectToUrl(rule, tab, currentUrl, "Scheduled block between " + scheduledBlockDisplay(range) + " on " + blockedBy, data);
                 return true;
             }
             return false;
@@ -485,7 +553,7 @@ export default defineBackground(() => {
 
     // Sends the tab to the redirect of the rule that blocked it. `countedAs` is the
     // name the attempt gets in the statistics.
-    const redirectToUrl = async (rule: BlockRule, tab: chrome.tabs.Tab, countedAs: string, redirectReason: string) => {
+    const redirectToUrl = async (rule: BlockRule, tab: chrome.tabs.Tab, countedAs: string, redirectReason: string, { settings, user }: StoredData) => {
         const url = rule.redirectUrl;
         let target = url;
         if (url !== "" && !url.includes("https://") && !url.includes("http://")) {
@@ -495,13 +563,21 @@ export default defineBackground(() => {
         const ruleWebsites = 'websites' in rule ? rule.websites : [rule.website];
         const redirectsToItself = ruleWebsites.some((w) => isPattern(w) && matchesWebsite(w, target))
             && !('allowedPaths' in rule && isAllowedPage(rule.allowedPaths, target, true));
+        let cover: (() => Promise<OverlayResult>) | undefined;
         if (url === "" || redirectsToItself) {
             target = browser.runtime.getURL(`/inspiration.html?reason=${encodeURIComponent(redirectReason)}`);
+
+            // Plus option: the block screen goes on top of the page instead.
+            if (settings?.blockWithOverlay === true && user?.extensionsPlus === true && await hasOverlayPermission()) {
+                if (overlays.isCovered(tab)) return;
+                cover = () => overlays.cover(tab, redirectReason);
+            }
         }
 
         // Only count real attempts, not blocked pages passed over on the way back.
-        const result = await blockNavigation.leave(tab.id!, tab.url!, target).catch(() => "ignored");
-        if (result !== "redirected") return;
+        const result = await blockNavigation.leave(tab.id!, tab.url!, target, cover).catch(() => "ignored");
+        if (result === "covered") setBadge("", countsUnfocusedWindows ? tab.id : undefined);
+        if (result !== "redirected" && result !== "covered") return;
 
         incrementCounter('blocked_count', countedAs)
             .then(() => syncCountersBg().catch(() => {}))

@@ -17,22 +17,26 @@ export default defineConfig({
     if (browser === "chrome" || browser === "edge") {
       return {
         ...localized,
-        // "idle" tells when the screen is locked. It shows no permission warning.
-        permissions: ["storage", "tabs", "windows", "idle"],
+        // "idle" tells when the screen is locked.
+        // "scripting" draws the overlay. Neither shows a permission warning.
+        permissions: ["storage", "tabs", "windows", "idle", "scripting"],
         // The default ("spanning") cannot show extension pages in incognito tabs,
         // so the block screen failed with ERR_BLOCKED_BY_CLIENT there.
         incognito: "split" as const,
         optional_host_permissions: [
-          "https://api.groundedmomentum.com/*"
+          "https://api.groundedmomentum.com/*",
+          // Only asked for when the overlay is turned on.
+          "*://*/*"
         ],
       };
     } else {
       // Firefox MV2
       return {
         ...localized,
-        permissions: ["storage", "tabs"],
+        permissions: ["storage", "tabs", "scripting"],
         optional_permissions: [
-          "https://api.groundedmomentum.com/*"
+          "https://api.groundedmomentum.com/*",
+          "*://*/*"
         ],
         
         browser_specific_settings: {

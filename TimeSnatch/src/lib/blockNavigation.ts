@@ -2,6 +2,8 @@
 // screen. Pressing back would land on it again and bounce straight back to the
 // block screen, so a blocked page reached that way is stepped over instead.
 
+import type { OverlayResult } from "@/lib/overlay";
+
 // Safety net for navigations that never complete (offline, cancelled).
 const LEAVING_TIMEOUT = 2000;
 
@@ -16,7 +18,7 @@ interface TabState {
   leavingSince: number | null;
 }
 
-export type LeaveResult = "redirected" | "stepped-back" | "ignored";
+export type LeaveResult = "redirected" | "covered" | "stepped-back" | "ignored";
 
 export const createBlockNavigation = () => {
   const tabs = new Map<number, TabState>();
@@ -68,14 +70,23 @@ export const createBlockNavigation = () => {
     getState(tabId).landing = undefined;
   };
 
+  // "Go back" on the overlay: blocked pages on the way are stepped over too.
+  const onGoBack = (tabId: number): void => {
+    const state = getState(tabId);
+    state.steppingBack = true;
+    state.leavingSince = null;
+  };
+
   const onRemoved = (tabId: number): void => {
     tabs.delete(tabId);
   };
 
+  // With `cover` the page is covered in place, and only left if that isn't possible.
   const leave = async (
     tabId: number,
     blockedUrl: string,
-    redirectUrl: string
+    redirectUrl: string,
+    cover?: () => Promise<OverlayResult>
   ): Promise<LeaveResult> => {
     const state = getState(tabId);
     if (isLeaving(state)) return "ignored";
@@ -87,6 +98,15 @@ export const createBlockNavigation = () => {
     if (current?.url !== blockedUrl) {
       state.leavingSince = null;
       return "ignored";
+    }
+
+    const covered = cover ? await cover() : null;
+    if (cover && !covered) {
+      const latest = await browser.tabs.get(tabId).catch(() => null);
+      if (latest?.url !== blockedUrl) {
+        state.leavingSince = null;
+        return "ignored";
+      }
     }
 
     if (state.stepOverIfBlocked) {
@@ -101,6 +121,11 @@ export const createBlockNavigation = () => {
       }
     }
 
+    if (covered) {
+      state.leavingSince = null;
+      return covered === "new" ? "covered" : "ignored";
+    }
+
     state.awaitingLanding = true;
     if (import.meta.env.BROWSER === "firefox") {
       // Firefox can drop the blocked page from history altogether.
@@ -111,5 +136,5 @@ export const createBlockNavigation = () => {
     return "redirected";
   };
 
-  return { onUrlChange, onAllowed, onWaitFinished, onRemoved, leave };
+  return { onUrlChange, onAllowed, onWaitFinished, onGoBack, onRemoved, leave };
 };

@@ -96,6 +96,8 @@ options:
     title: "Ustawienia"
     countUnfocusedWindows: "Licz czas w nieaktywnych oknach"
     countUnfocusedWindowsTooltip: "Czas jest liczony w każdym otwartym oknie, nawet gdy używasz innego. Przydatne przy dwóch ekranach. Zminimalizowane okna się nie liczą."
+    blockWithOverlay: "Zasłaniaj zamiast przekierowywać"
+    blockWithOverlayTooltip: "Zasłania zablokowaną stronę na miejscu, zamiast wysyłać Cię na inną, więc nie tracisz miejsca, w którym byłeś. Strony z własnym przekierowaniem nadal przekierowują. Przeglądarka poprosi o dostęp do stron."
     badgeDisplayFormat: "Format wyświetlania odznaki"
     badgeDisplayFormatTooltip: "Wybierz, jak wyświetlać czas na odznace przeglądarki. Format minut pokazuje \"25m\", format sekund \"25:00\"."
     badgeMinutes: "Minuty"

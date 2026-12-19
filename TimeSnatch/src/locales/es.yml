@@ -96,6 +96,8 @@ options:
     title: "Ajustes"
     countUnfocusedWindows: "Contar el tiempo en ventanas sin foco"
     countUnfocusedWindowsTooltip: "El tiempo sigue contando en todas las ventanas abiertas, aunque estés usando otra. Útil con dos pantallas. Las ventanas minimizadas no cuentan."
+    blockWithOverlay: "Cubrir en lugar de redirigir"
+    blockWithOverlayTooltip: "Cubre la página bloqueada donde está en lugar de enviarte a otra, para que no pierdas el punto en el que estabas. Los sitios con redirección personalizada siguen redirigiendo. Tu navegador pedirá acceso a los sitios web."
     badgeDisplayFormat: "Formato de la insignia"
     badgeDisplayFormatTooltip: "Elige cómo se muestra el tiempo en la insignia del navegador. El formato de minutos muestra \"25m\" mientras que el de segundos muestra \"25:00\"."
     badgeMinutes: "Minutos"

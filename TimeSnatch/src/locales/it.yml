@@ -96,6 +96,8 @@ options:
     title: "Impostazioni"
     countUnfocusedWindows: "Conta il tempo nelle finestre non attive"
     countUnfocusedWindowsTooltip: "Il tempo continua a scorrere in ogni finestra aperta, anche mentre ne usi un'altra. Utile con due schermi. Le finestre ridotte a icona non contano."
+    blockWithOverlay: "Copri invece di reindirizzare"
+    blockWithOverlayTooltip: "Copre la pagina bloccata dove si trova invece di mandarti su un'altra, così non perdi il punto in cui eri. I siti con un reindirizzamento personalizzato reindirizzano comunque. Il browser chiederà l'accesso ai siti web."
     badgeDisplayFormat: "Formato del badge"
     badgeDisplayFormatTooltip: "Scegli come viene mostrato il tempo nel badge del browser. Il formato minuti mostra \"25m\" mentre quello secondi mostra \"25:00\"."
     badgeMinutes: "Minuti"

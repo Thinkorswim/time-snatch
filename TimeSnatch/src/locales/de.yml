@@ -96,6 +96,8 @@ options:
     title: "Einstellungen"
     countUnfocusedWindows: "Zeit in nicht fokussierten Fenstern zählen"
     countUnfocusedWindowsTooltip: "Die Zeit läuft in jedem offenen Fenster weiter, auch wenn du gerade ein anderes nutzt. Praktisch bei zwei Bildschirmen. Minimierte Fenster zählen nicht."
+    blockWithOverlay: "Überdecken statt weiterleiten"
+    blockWithOverlayTooltip: "Überdeckt eine blockierte Seite an Ort und Stelle, statt dich weiterzuleiten, damit du deine Stelle nicht verlierst. Websites mit eigener Weiterleitung leiten weiterhin weiter. Dein Browser fragt nach Zugriff auf Websites."
     badgeDisplayFormat: "Badge-Anzeigeformat"
     badgeDisplayFormatTooltip: "Wähle, wie die Zeit im Browser-Badge angezeigt wird. Das Minutenformat zeigt \"25m\", das Sekundenformat zeigt \"25:00\"."
     badgeMinutes: "Minuten"
