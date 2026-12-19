@@ -289,7 +289,7 @@ export function StatsOverview({ counters, today }: StatsOverviewProps) {
 
       <Card className="gap-5">
         <CardHeader className="gap-1">
-          <div className="flex items-start justify-between gap-2">
+          <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
               <CardTitle className="text-3xl font-bold text-muted-foreground">{selectedLabel}</CardTitle>
               <CardDescription className="mt-1">{rangeLabel}</CardDescription>
